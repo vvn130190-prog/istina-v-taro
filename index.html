@@ -779,15 +779,21 @@ color: #29252A !important;
 
 </div>  <div class="container">
     <div class="section-head">
-<div class="eyebrow">
-  <span style="
-    display:inline-block;
-    background:transparent;
-    padding:5px 10px;
-    box-shadow:none;
-  ">Бесплатно</span>
-   <h2>Твоя карта дня</h2>
-<p style="color:#39343A;">Открой карту Таро дня и получи подсказку для размышления о своих чувствах, мыслях и жизненной ситуации.</p></div>
+  <div class="eyebrow">
+    <span style="
+      display:inline-block;
+      background:transparent;
+      padding:5px 10px;
+      box-shadow:none;
+    ">Бесплатно</span>
+  </div>
+
+  <h2>Твоя карта дня</h2>
+
+  <p style="color:#39343A;">
+    Открой карту Таро дня и получи подсказку для размышления о своих чувствах, мыслях и жизненной ситуации.
+  </p>
+</div>
 <div class="card daily-card" style="text-align:center; padding:24px; background:transparent;"><div id="card-container" onclick="flipCard()" style="cursor:pointer; display:block; width:100%; max-width:260px; aspect-ratio: 260 / 455; margin: 0 auto; position:relative;">
     <div id="card-back" style="position:absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(135deg, #FDFBF7 0%, #F4EDE4 100%); border:3px solid #B99A5B; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow: 0 8px 24px rgba(185,154,91,0.25); box-sizing: border-box;">
         <div style="font-size:60px; color:#B99A5B; margin-bottom:10px;">✧</div>
@@ -895,10 +901,13 @@ color: #29252A !important;
   </p>
   <span class="price-tag">499 ₽</span>
 </div>
-<div class="topic-card" onclick="openCustomQuestionForm()"><h4>Свой вопрос</h4>
-      <span class="price-tag">99 ₽</span>
-    </div>
-  </div>
+<div class="topic-card" onclick="openCustomQuestionForm()">
+  <h4>Свой вопрос</h4>
+  <p style="color:var(--muted);font-size:14px;line-height:1.6;">
+    Расскажи о своей ситуации и задай волнующий вопрос.
+  </p>
+  <span class="price-tag">99 ₽</span>
+</div>
 
  
 <article class="topic" onclick="toggleTopic('path-options')">
@@ -1487,7 +1496,7 @@ function selectTopic(questionText, amount, spreadType = 'single') {
   modal.id = 'custom-question-modal';
   modal.innerHTML = `
     <div class="custom-question-box">
-<h2>Задай свой вопрос о любви и отношениях</h2>      <p>Опиши своими словами, что тебя волнует и на что ты хочешь получить ответ.</p>
+<h2>Задай свой вопрос</h2><p>Опиши своими словами, что тебя волнует и на что ты хочешь получить ответ.</p>
       <textarea id="custom-question-input" placeholder="Напиши свой вопрос..." rows="5"></textarea>
       <button type="button" onclick="submitCustomQuestion()">Перейти к оплате — 99 ₽</button>
       <button type="button" class="custom-question-cancel" onclick="document.getElementById('custom-question-modal').remove()">Отмена</button>
