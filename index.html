@@ -1455,6 +1455,22 @@ function toggleTopic(topicId) {
     }
   });
 }
+   window.addEventListener('load', function() {
+  if (window.location.hash === '#love-options') {
+    const loveOptions = document.getElementById('love-options');
+
+    if (loveOptions) {
+      toggleTopic('love-options');
+
+      setTimeout(function() {
+        loveOptions.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }, 200);
+    }
+  }
+});
 
 window.toggleLoveDescription = function(card) {
   const description = card.querySelector('.love-description');
