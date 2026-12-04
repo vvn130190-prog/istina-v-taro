@@ -734,12 +734,47 @@ color: #29252A !important;
       border: 1px solid #B99A5B !important;
   box-shadow: none;
 }
-
-.btn-gold:hover {
+  .btn-gold:hover {
   background: rgba(185,154,91,0.10) !important;
   color: #B99A5B !important;
   box-shadow: 0 0 12px rgba(185,154,91,0.18);
-}   
+}
+
+/* Компактный блок карт на телефоне */
+@media (max-width: 600px) {
+
+  .result-cards-panel {
+    padding: 12px !important;
+    margin-bottom: 20px !important;
+    border: none !important;
+    background: rgba(255,255,255,0.35) !important;
+  }
+
+  .result-cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 6px !important;
+    justify-items: center;
+  }
+
+  .result-cards-grid > div {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+    margin: 0 !important;
+  }
+
+  .result-cards-grid > div > div {
+    font-size: 11px !important;
+    min-height: auto !important;
+  }
+
+  .result-cards-grid img {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2339,7 +2374,7 @@ if (cards.length > 0) {
   `).join('');
 
   html += `
-    <div style="
+   <div class="result-cards-panel" style="
       margin-bottom:30px;
       background:rgba(255,255,255,0.6);
       padding:20px;
@@ -2357,7 +2392,7 @@ if (cards.length > 0) {
         Выпавшие карты
       </div>
 
-      <div style="
+      <div class="result-cards-grid" style="
         display:flex;
         flex-wrap:wrap;
         gap:8px;
