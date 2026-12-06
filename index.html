@@ -1155,11 +1155,23 @@ color: #29252A !important;
     <h3 style="margin-top:0;">Оплата расклада</h3>
     <p style="color:#777; font-size:14px; margin-bottom:20px;">Вы выбрали: <strong id="selected-package-name"></strong></p>
 
-    <div id="payment-form-wrap">
-      <div id="payment-widget-container" style="margin-bottom: 15px;"></div>
-      <input type="hidden" id="pay-amount" value="">
-      <button type="button" id="pay-submit-btn" class="btn" style="width:100%;" onclick="submitPayment()">Перейти к оплате</button>
-    </div>
+   <div id="payment-form-wrap">
+  <div id="payment-widget-container" style="margin-bottom: 15px;"></div>
+
+  <p style="
+    font-size:13px;
+    line-height:1.6;
+    color:var(--muted);
+    text-align:center;
+    margin:12px 0;
+  ">
+    Если ты открыла сайт из Pinterest, рекомендуем открыть его в Safari.
+    В меню Pinterest нажми «Открыть в браузере», чтобы переход в СберБанк Онлайн работал корректно.
+  </p>
+
+  <input type="hidden" id="pay-amount" value="">
+  <button type="button" id="pay-submit-btn" class="btn" style="width:100%;" onclick="submitPayment()">Перейти к оплате</button>
+</div>
 
     <p id="pay-message" style="text-align:center; margin-top:15px; font-size:14px; color:var(--gold);"></p>
   </div>
