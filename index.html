@@ -2117,6 +2117,9 @@ async function openPersonalDailyReading() {
   }
 
   const personalCard = dailyCards[arcanaNumber - 1];
+   try {
+  localStorage.setItem('personalTarotArcana', personalCard.name);
+} catch (e) {}
 
   if (!personalCard || !currentDailyCard) {
     alert('Не удалось определить карты. Попробуй ещё раз.');
@@ -3038,9 +3041,46 @@ window.addEventListener('resize', updateReviews);
 /* ============================================================
    8. ИНИЦИАЛИЗАЦИЯ И PWA
    ============================================================ */
+function restorePersonalArcana() {
+  let savedCardName = null;
 
+  try {
+    savedCardName = localStorage.getItem('personalTarotArcana');
+  } catch (e) {}
+
+  if (!savedCardName) return;
+
+  const personalCard = dailyCards.find(card => card.name === savedCardName);
+  if (!personalCard) return;
+
+  const personalImage = document.getElementById('personal-card-image');
+  const personalBack = document.getElementById('personal-card-back');
+  const personalName = document.getElementById('personal-card-name');
+
+  if (personalName) {
+    personalName.textContent = personalCard.name;
+  }
+
+  if (personalImage && personalBack) {
+    personalImage.onerror = () => {
+      personalImage.style.display = 'none';
+      personalBack.style.display = 'flex';
+      personalBack.innerHTML =
+        `<span style="font-family:Georgia,serif;font-size:14px;color:#B99A5B;">${personalCard.name}</span>`;
+    };
+
+    personalImage.onload = () => {
+      personalImage.style.display = 'block';
+      personalBack.style.display = 'none';
+    };
+
+    personalImage.src = personalCard.image;
+    personalImage.alt = personalCard.name;
+  }
+}
 function initApp() {
   currentDailyCard = getDailyCard();
+   restorePersonalArcana();
   loadReadings();
   updateFormState();
   checkPaidReading();
