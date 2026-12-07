@@ -789,7 +789,15 @@ color: #29252A !important;
       <a href="#packages">Расклады</a>
       <a href="#faq">FAQ</a>
     </nav>
-<a class="btn btn-outline btn-gold" href="#" onclick="openTopicsMenu(); return false;">Выбрать расклад ↓</a></header>
+<a class="btn btn-outline btn-gold menu-icon-btn"
+   href="#"
+   onclick="openTopicsMenu(); return false;"
+   aria-label="Открыть меню"
+   title="Открыть меню">
+  <span></span>
+  <span></span>
+  <span></span>
+</a></header>
 <main>
 <div class="photo-scroll-zone">
    <div class="photo-sticky-bg"></div>
@@ -1476,6 +1484,25 @@ color: #29252A !important;
   background:transparent;
   color:var(--gold);
 }
+.menu-icon-btn {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+}
+
+.menu-icon-btn span {
+  display: block;
+  width: 21px;
+  height: 1.5px;
+  background: #29252A;
+  border-radius: 2px;
+}
+   
 </style>
 
 
