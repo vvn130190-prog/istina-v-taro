@@ -2182,7 +2182,9 @@ async function openPersonalDailyReading() {
     alert('Проверь дату рождения');
     return;
   }
-
+try {
+  localStorage.setItem('dailyBirthDate', birthDate);
+} catch (e) {}
   const digits = birthDate.replace(/\D/g, '');
   let arcanaNumber = digits
     .split('')
@@ -3167,6 +3169,12 @@ function restorePersonalArcana() {
 function initApp() {
   currentDailyCard = getDailyCard();
    restorePersonalArcana();
+     const savedBirthDate = localStorage.getItem('dailyBirthDate');
+  const birthInput = document.getElementById('daily-birth-date');
+
+  if (savedBirthDate && birthInput) {
+    birthInput.value = savedBirthDate;
+  }
   loadReadings();
   updateFormState();
   checkPaidReading();
