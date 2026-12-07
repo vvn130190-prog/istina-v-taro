@@ -2080,7 +2080,8 @@ function getDailyCard() {
 }
 
 
-function openPersonalDailyReading() {
+
+async function openPersonalDailyReading() {
   const birthInput = document.getElementById('daily-birth-date');
   const birthDate = birthInput ? birthInput.value : '';
 
@@ -2117,8 +2118,8 @@ function openPersonalDailyReading() {
 
   const personalCard = dailyCards[arcanaNumber - 1];
 
-  if (!personalCard) {
-    alert('Не удалось рассчитать персональную карту. Попробуй ещё раз.');
+  if (!personalCard || !currentDailyCard) {
+    alert('Не удалось определить карты. Попробуй ещё раз.');
     return;
   }
 
@@ -2148,6 +2149,82 @@ function openPersonalDailyReading() {
   }
 
   renderDailyCard();
+
+  const combinedCard = document.getElementById('combined-card-container');
+  const combinedMeaning = document.getElementById('combined-meaning');
+  const openButton = document.getElementById('open-daily-reading');
+
+  if (combinedCard) {
+    combinedCard.innerHTML =
+      '<span style="font-size:30px;">✧</span>' +
+      '<span style="font-family:Georgia,serif;font-size:11px;">СОЗДАЮ ПОСЛАНИЕ</span>';
+  }
+
+  if (combinedMeaning) {
+    combinedMeaning.textContent = 'Соединяю значения твоих карт…';
+  }
+
+  if (openButton) {
+    openButton.disabled = true;
+    openButton.textContent = 'Готовлю послание…';
+  }
+
+  try {
+    const response = await fetch('/api/daily-combination', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        personalCard: personalCard.name,
+        dailyCard: currentDailyCard.name
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.answer) {
+      throw new Error(data.error || 'Не удалось получить послание');
+    }
+
+    if (combinedCard) {
+      combinedCard.innerHTML =
+        '<span style="font-size:34px;">✧</span>' +
+        '<span style="font-family:Georgia,serif;font-size:12px;">ПОСЛАНИЕ</span>';
+    }
+
+    if (combinedMeaning) {
+      combinedMeaning.textContent = data.answer;
+      combinedMeaning.style.whiteSpace = 'pre-line';
+    }
+
+    if (openButton) {
+      openButton.textContent = 'Карты открыты ✧';
+    }
+
+  } catch (error) {
+    console.error('Ошибка получения послания:', error);
+
+    if (combinedCard) {
+      combinedCard.innerHTML =
+        '<span style="font-size:30px;">✧</span>' +
+        '<span style="font-family:Georgia,serif;font-size:11px;">ПОПРОБУЙ ЕЩЁ</span>';
+    }
+
+    if (combinedMeaning) {
+      combinedMeaning.textContent =
+        'Не получилось подготовить послание. Нажми кнопку ещё раз.';
+    }
+
+    if (openButton) {
+      openButton.textContent = 'Повторить послание ✧';
+    }
+
+  } finally {
+    if (openButton) {
+      openButton.disabled = false;
+    }
+  }
 }
 
 function renderDailyCard() {
