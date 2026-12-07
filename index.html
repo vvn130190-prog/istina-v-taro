@@ -819,9 +819,12 @@ color: #29252A !important;
     <p>Остановись на мгновение. Посмотри на свою ситуацию с другой стороны и прислушайся к тому, что действительно важно для тебя.</p>
   </div>
 </section>
+</div>
 
-</div>  <div class="container">
-    <div class="section-head">
+<section class="section" id="daily">
+  <div class="container">
+   
+<div class="section-head">
   <div class="eyebrow">
     <span style="
       display:inline-block;
@@ -831,24 +834,183 @@ color: #29252A !important;
     ">Бесплатно</span>
   </div>
 
-  <h2>Твоя карта дня</h2>
+  <h2>Твоя история в трёх картах</h2>
 
   <p style="color:#39343A;">
-    Открой карту Таро дня и получи подсказку для размышления о своих чувствах, мыслях и жизненной ситуации.
+    Введи дату рождения и открой три карты:
+    свой персональный Аркан, карту дня и послание их сочетания.
   </p>
+
+  <div style="max-width:320px; margin:24px auto 0;">
+    <label for="daily-birth-date" style="
+      display:block;
+      margin-bottom:9px;
+      color:#39343A;
+      font-size:14px;
+    ">Твоя дата рождения</label>
+
+    <input
+      type="date"
+      id="daily-birth-date"
+      style="
+        width:100%;
+        box-sizing:border-box;
+        padding:13px;
+        border:1px solid #B99A5B;
+        border-radius:10px;
+        background:#FFFEF8;
+        color:#29252A;
+        font-size:16px;
+      "
+    >
+
+    <button
+      type="button"
+      id="open-daily-reading"
+      class="btn btn-primary"
+      style="width:100%; margin-top:14px;"
+    >
+      Открыть мои карты ✧
+    </button>
+  </div>
 </div>
-<div class="card daily-card" style="text-align:center; padding:24px; background:transparent;"><div id="card-container" onclick="flipCard()" style="cursor:pointer; display:block; width:100%; max-width:260px; aspect-ratio: 260 / 455; margin: 0 auto; position:relative;">
-    <div id="card-back" style="position:absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(135deg, #FDFBF7 0%, #F4EDE4 100%); border:3px solid #B99A5B; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow: 0 8px 24px rgba(185,154,91,0.25); box-sizing: border-box;">
-        <div style="font-size:60px; color:#B99A5B; margin-bottom:10px;">✧</div>
-        <div style="font-family:Georgia, serif; font-size:18px; color:#B99A5B; letter-spacing:2px;">КАРТА ДНЯ</div>
-        <div style="font-family:Georgia, serif; font-size:14px; color:#C8AC72; letter-spacing:2px; margin-top:10px;">Нажми на меня ✧</div>
+
+
+<div class="card daily-card" style="
+  max-width:560px;
+  margin:0 auto;
+  padding:18px 12px;
+  background:rgba(255,253,248,0.82);
+  border:1px solid #B99A5B;
+  border-radius:16px;
+  box-shadow:0 8px 28px rgba(80,60,30,0.10);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  box-sizing:border-box;
+">
+  <div style="
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    align-items:start;
+  ">
+
+    <div style="text-align:center; min-width:0;">
+      <div style="font-size:12px; color:#77717A; margin-bottom:9px;">
+        Твой Аркан
+      </div>
+      <div id="personal-card-container" style="
+        aspect-ratio:130 / 220;
+        position:relative;
+        border:2px solid #B99A5B;
+        border-radius:9px;
+        overflow:hidden;
+        background:linear-gradient(135deg,#FDFBF7,#F4EDE4);
+      ">
+        <div id="personal-card-back" style="
+          height:100%;
+          display:flex;
+          flex-direction:column;
+          justify-content:center;
+          align-items:center;
+          color:#B99A5B;
+        ">
+          <span style="font-size:30px;">✧</span>
+          <span style="font-family:Georgia,serif;font-size:10px;">ТВОЙ АРКАН</span>
+        </div>
+        <img id="personal-card-image" alt="Твой персональный Аркан" style="
+          display:none;
+          width:100%;
+          height:100%;
+          object-fit:cover;
+        ">
+      </div>
+      <div id="personal-card-name" style="font-size:12px; margin-top:8px; color:#29252A;">
+        Персональная
+      </div>
     </div>
-    <div id="card-front" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:#FFF; border:3px solid #B99A5B; border-radius:12px; box-shadow: 0 8px 24px rgba(185,154,91,0.25); box-sizing:border-box; overflow:hidden;">
-        <img id="card-image" style="width:100%; height:100%; object-fit:cover; display:block;" alt="Карта дня">
+
+    <div style="text-align:center; min-width:0;">
+      <div style="font-size:12px; color:#77717A; margin-bottom:9px;">
+        Сегодня
+      </div>
+      <div id="daily-card-container" onclick="flipCard()" style="
+        aspect-ratio:130 / 220;
+        position:relative;
+        border:2px solid #B99A5B;
+        border-radius:9px;
+        overflow:hidden;
+        background:linear-gradient(135deg,#FDFBF7,#F4EDE4);
+        cursor:pointer;
+      ">
+        <div id="daily-card-back" style="
+          height:100%;
+          display:flex;
+          flex-direction:column;
+          justify-content:center;
+          align-items:center;
+          color:#B99A5B;
+        ">
+          <span style="font-size:30px;">✧</span>
+          <span style="font-family:Georgia,serif;font-size:10px;">КАРТА ДНЯ</span>
+        </div>
+        <img id="card-image" alt="Карта дня" style="
+          display:none;
+          width:100%;
+          height:100%;
+          object-fit:cover;
+        ">
+      </div>
+      <div id="daily-card-name" style="font-size:12px; margin-top:8px; color:#29252A;">
+        Карта дня
+      </div>
     </div>
+
+    <div style="text-align:center; min-width:0;">
+      <div style="font-size:12px; color:#77717A; margin-bottom:9px;">
+        Послание
+      </div>
+      <div id="combined-card-container" style="
+        aspect-ratio:130 / 220;
+        position:relative;
+        border:2px solid #B99A5B;
+        border-radius:9px;
+        background:linear-gradient(135deg,#FDFBF7,#F4EDE4);
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        padding:6px;
+        box-sizing:border-box;
+        color:#B99A5B;
+      ">
+        <span style="font-size:30px;">✧</span>
+        <span style="font-family:Georgia,serif;font-size:11px;">ИТОГ</span>
+      </div>
+      <div style="font-size:12px; margin-top:8px; color:#29252A;">
+        Сочетание карт
+      </div>
+    </div>
+
+  </div>
+
+  <div id="daily-meaning" style="
+    margin-top:20px;
+    color:#29252A;
+    font-size:14px;
+    line-height:1.6;
+    text-align:left;
+  "></div>
+
+  <div id="combined-meaning" style="
+    margin-top:12px;
+    color:#29252A;
+    font-size:14px;
+    line-height:1.6;
+    text-align:left;
+  "></div>
 </div>
-      <div id="daily-meaning" style="margin-top:20px; color:#000000; font-size:15px; line-height:1.6; padding:0 10px; min-height:80px;"></div>
-    </div>
+
   </div>
 </section>
    </div>
@@ -1917,30 +2079,115 @@ function getDailyCard() {
   return card;
 }
 
+
+function openPersonalDailyReading() {
+  const birthInput = document.getElementById('daily-birth-date');
+  const birthDate = birthInput ? birthInput.value : '';
+
+  if (!birthDate) {
+    alert('Сначала введи дату рождения ✧');
+    return;
+  }
+
+  const parts = birthDate.split('-').map(Number);
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+
+  const checkDate = new Date(year, month - 1, day);
+
+  if (
+    checkDate.getFullYear() !== year ||
+    checkDate.getMonth() !== month - 1 ||
+    checkDate.getDate() !== day ||
+    checkDate > new Date()
+  ) {
+    alert('Проверь дату рождения');
+    return;
+  }
+
+  const digits = birthDate.replace(/\D/g, '');
+  let arcanaNumber = digits
+    .split('')
+    .reduce((sum, digit) => sum + Number(digit), 0);
+
+  while (arcanaNumber > 22) {
+    arcanaNumber -= 22;
+  }
+
+  const personalCard = dailyCards[arcanaNumber - 1];
+
+  if (!personalCard) {
+    alert('Не удалось рассчитать персональную карту. Попробуй ещё раз.');
+    return;
+  }
+
+  const personalImage = document.getElementById('personal-card-image');
+  const personalBack = document.getElementById('personal-card-back');
+  const personalName = document.getElementById('personal-card-name');
+
+  if (personalName) {
+    personalName.textContent = personalCard.name;
+  }
+
+  if (personalImage && personalBack) {
+    personalImage.onerror = () => {
+      personalImage.style.display = 'none';
+      personalBack.style.display = 'flex';
+      personalBack.innerHTML =
+        `<span style="font-family:Georgia,serif;font-size:14px;color:#B99A5B;">${personalCard.name}</span>`;
+    };
+
+    personalImage.onload = () => {
+      personalImage.style.display = 'block';
+      personalBack.style.display = 'none';
+    };
+
+    personalImage.src = personalCard.image;
+    personalImage.alt = personalCard.name;
+  }
+
+  renderDailyCard();
+}
+
 function renderDailyCard() {
   if (isFlipped || !currentDailyCard) return;
-  isFlipped = true;
-  const cardBack = document.getElementById('card-back');
-  const cardFront = document.getElementById('card-front');
+
+  const cardBack = document.getElementById('daily-card-back');
   const cardImage = document.getElementById('card-image');
+  const cardName = document.getElementById('daily-card-name');
   const meaningEl = document.getElementById('daily-meaning');
-  if (!cardBack || !cardFront || !cardImage) return;
+
+  if (!cardBack || !cardImage) return;
+
+  isFlipped = true;
+
+  if (cardName) {
+    cardName.textContent = currentDailyCard.name;
+  }
+
+  if (meaningEl) {
+    meaningEl.innerHTML =
+      `<div style="font-family:Georgia,serif;font-size:20px;margin-bottom:8px;">${currentDailyCard.name}</div>
+       <div>${currentDailyCard.meaning}</div>`;
+  }
 
   cardImage.onerror = () => {
     cardImage.style.display = 'none';
-    if (meaningEl) {
-      meaningEl.innerHTML = `<div style="font-family:Georgia,serif; font-size:22px; color:#29252A; margin-bottom:10px;">${currentDailyCard.name}</div><div>${currentDailyCard.meaning}</div>`;
-    }
+    cardBack.style.display = 'flex';
+    cardBack.innerHTML =
+      `<span style="font-family:Georgia,serif;font-size:16px;color:#B99A5B;">${currentDailyCard.name}</span>`;
   };
+
+  cardImage.onload = () => {
+    cardImage.style.display = 'block';
+    cardBack.style.display = 'none';
+  };
+
   cardImage.src = currentDailyCard.image;
   cardImage.alt = currentDailyCard.name;
-  cardImage.style.display = 'block';
-  cardBack.style.display = 'none';
-  cardFront.style.display = 'block';
-  if (meaningEl) {
-    meaningEl.innerHTML = `<div style="font-family:Georgia,serif; font-size:22px; color:#29252A; margin-bottom:10px;">${currentDailyCard.name}</div><div>${currentDailyCard.meaning}</div>`;
-  }
 }
+
 window.flipCard = renderDailyCard;
 
 /* ============================================================
@@ -2714,12 +2961,20 @@ window.addEventListener('resize', updateReviews);
 /* ============================================================
    8. ИНИЦИАЛИЗАЦИЯ И PWA
    ============================================================ */
+
 function initApp() {
   currentDailyCard = getDailyCard();
   loadReadings();
   updateFormState();
   checkPaidReading();
+
+  const openDailyButton = document.getElementById('open-daily-reading');
+
+  if (openDailyButton) {
+    openDailyButton.addEventListener('click', openPersonalDailyReading);
+  }
 }
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initApp);
 } else {
