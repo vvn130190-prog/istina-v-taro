@@ -1011,6 +1011,82 @@ color: #29252A !important;
   "></div>
 </div>
 
+<div id="daily-next-step" style="
+  max-width:560px;
+  margin:30px auto 10px;
+  padding:24px 18px;
+  background:rgba(255,253,248,0.72);
+  border:1px solid rgba(185,154,91,0.35);
+  border-radius:16px;
+  box-sizing:border-box;
+  text-align:center;
+">
+  <div style="
+    color:#B99A5B;
+    font-family:Georgia,serif;
+    font-size:11px;
+    letter-spacing:2px;
+    margin-bottom:12px;
+  ">✧ ПРОДОЛЖЕНИЕ ТВОЕЙ ИСТОРИИ</div>
+
+  <h3 style="
+    font-family:Georgia,serif;
+    font-size:25px;
+    font-weight:normal;
+    line-height:1.25;
+    color:#29252A;
+    margin:0 0 12px;
+  ">А что тебе хочется узнать сейчас?</h3>
+
+  <p style="
+    color:#39343A;
+    font-size:14px;
+    line-height:1.6;
+    margin:0 0 20px;
+  ">
+    Выбери вопрос, который сейчас ближе всего твоему сердцу.
+  </p>
+
+  <div style="display:grid;gap:10px;text-align:left;">
+
+    <button type="button" class="daily-topic-option"
+      onclick="selectDailyTopic(this)"
+      data-topic="Что происходит в моих отношениях?"
+      style="width:100%;padding:15px;background:rgba(255,254,248,0.7);border:1px solid rgba(185,154,91,0.4);border-radius:10px;color:#29252A;text-align:left;font-size:14px;cursor:pointer;">
+      ♡ &nbsp; Что происходит в моих отношениях?
+    </button>
+
+    <button type="button" class="daily-topic-option"
+      onclick="selectDailyTopic(this)"
+      data-topic="Что чувствует ко мне этот человек?"
+      style="width:100%;padding:15px;background:rgba(255,254,248,0.7);border:1px solid rgba(185,154,91,0.4);border-radius:10px;color:#29252A;text-align:left;font-size:14px;cursor:pointer;">
+      ✧ &nbsp; Что чувствует ко мне этот человек?
+    </button>
+
+    <button type="button" class="daily-topic-option"
+      onclick="selectDailyTopic(this)"
+      data-topic="Какой выбор будет для меня важнее?"
+      style="width:100%;padding:15px;background:rgba(255,254,248,0.7);border:1px solid rgba(185,154,91,0.4);border-radius:10px;color:#29252A;text-align:left;font-size:14px;cursor:pointer;">
+      ◇ &nbsp; Какой выбор будет для меня важнее?
+    </button>
+
+    <button type="button" class="daily-topic-option"
+      onclick="selectDailyTopic(this)"
+      data-topic="Что сейчас происходит в моей жизни?"
+      style="width:100%;padding:15px;background:rgba(255,254,248,0.7);border:1px solid rgba(185,154,91,0.4);border-radius:10px;color:#29252A;text-align:left;font-size:14px;cursor:pointer;">
+      ☾ &nbsp; Что сейчас происходит в моей жизни?
+    </button>
+
+    <button type="button" class="daily-topic-option"
+      onclick="selectDailyTopic(this)"
+      data-topic="У меня свой вопрос"
+      style="width:100%;padding:15px;background:rgba(255,254,248,0.7);border:1px solid rgba(185,154,91,0.4);border-radius:10px;color:#29252A;text-align:left;font-size:14px;cursor:pointer;">
+      ✎ &nbsp; У меня свой вопрос
+    </button>
+
+  </div>
+</div>
+
   </div>
 </section>
    </div>
@@ -2269,7 +2345,17 @@ function renderDailyCard() {
 }
 
 window.flipCard = renderDailyCard;
+function selectDailyTopic(button) {
+  document.querySelectorAll('.daily-topic-option').forEach(option => {
+    option.style.background = 'rgba(255,254,248,0.7)';
+    option.style.borderColor = 'rgba(185,154,91,0.4)';
+  });
 
+  button.style.background = 'rgba(185,154,91,0.12)';
+  button.style.borderColor = '#B99A5B';
+
+  window.selectedDailyTopic = button.dataset.topic;
+}
 /* ============================================================
    4. ИИ-РАСКЛАД И ЛИМИТЫ
    ============================================================ */
