@@ -30,6 +30,7 @@ const loadApi = async (modulePath, req, res) => {
 
 app.post('/api/tarot', (req, res) => loadApi('./api/tarot.js', req, res));
 app.post('/api/create-payment', (req, res) => loadApi('./api/create-payment.js', req, res));
+app.post('/api/daily-combination', (req, res) => loadApi('./api/daily-combination.js', req, res));
 app.post('/api/yookassa-webhook', (req, res) => loadApi('./api/yookassa-webhook.js', req, res));
 app.post('/api/check-payment', (req, res) => loadApi('./api/check-payment.js', req, res)); // <-- ДОБАВЛЕНА СТРОКА
 
