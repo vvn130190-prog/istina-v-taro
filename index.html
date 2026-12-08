@@ -2585,35 +2585,43 @@ if (hasFreeLeft) {
   buttonsHtml = `
     <div style="margin-top:20px;padding:18px;background:#F8F6F0;border:1px solid var(--gold);border-radius:12px;text-align:left;">
       <p style="font-size:18px;font-weight:600;color:var(--text);margin:0 0 8px;text-align:center;">
-        ✧ Хочешь разобраться глубже?
+        ✧ Хочешь разобраться свою ситуацию глубже?
       </p>
       <p style="font-size:14px;color:var(--muted);margin:0 0 16px;text-align:center;line-height:1.5;">
         Выбери глубину расклада — от краткого ответа до подробного авторского анализа твоей ситуации.
       </p>
 
+ 
       <button type="button" class="btn"
         data-question="${escapeHtml(question)}"
         onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Расклад на 3 карты — 99 ₽',99,'ai_3')"
         style="width:100%;margin-bottom:10px;">
-        **3 карты — 99 ₽**
-        <span style="display:block;font-size:12px;font-weight:normal;">Краткий разбор сути вопроса: главное, важные обстоятельства и совет карт</span>
+        3 карты — 99 ₽
+        <span style="display:block;font-size:12px;font-weight:normal;">
+          Краткий разбор: суть ситуации, главное обстоятельство и совет карт
+        </span>
       </button>
 
       <button type="button" class="btn"
         data-question="${escapeHtml(question)}"
-        onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Глубокий расклад на 5 карт — 299 ₽',299,'ai_5')"
-        style="width:100%;margin-bottom:10px;">
-        **5 карт — 299 ₽**
-        <span style="display:block;font-size:12px;font-weight:normal;">Глубокое исследование ситуации: причины, скрытые нюансы и возможные направления развития</span>
+        onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Глубокий расклад на 5 карт — 199 ₽',199,'ai_5')"
+        style="width:100%;margin-bottom:10px;border:2px solid var(--gold);">
+        5 карт — 199 ₽ ✧
+        <span style="display:block;font-size:12px;font-weight:normal;">
+          Глубокий разбор: причины, скрытые нюансы, чувства и возможные направления развития
+        </span>
       </button>
 
       <button type="button" class="btn"
         data-question="${escapeHtml(question)}"
-        onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Расширенный расклад на 7 карт — 499 ₽',499,'ai_7')"
+        onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Полный расклад на 7 карт — 299 ₽',299,'ai_7')"
         style="width:100%;">
-        **7 карт — 499 ₽**
-        <span style="display:block;font-size:12px;font-weight:normal;">Расширенный разбор по авторской методике Виктории Нос: взаимосвязи карт, важные нюансы и полная картина ситуации</span>
+        7 карт — 299 ₽
+        <span style="display:block;font-size:12px;font-weight:normal;">
+          Полная картина ситуации: взаимосвязи карт, важные обстоятельства и возможные пути развития
+        </span>
       </button>
+
     </div>
   `;
 }
