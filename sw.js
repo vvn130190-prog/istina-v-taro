@@ -1,7 +1,7 @@
 // ============================================================
 // ВАЖНО: Меняйте эту версию каждый раз, когда вносите изменения на сайт!
 // ============================================================
-const CACHE_NAME = 'istina-taro-v6'; // Обновил версию
+const CACHE_NAME = 'istina-taro-v7'; // Обновил версию
 
 const urlsToCache = [
   '/',
@@ -39,22 +39,37 @@ self.addEventListener('activate', event => {
 });
 
 // 3. ОБРАБОТКА ЗАПРОСОВ
+
 self.addEventListener('fetch', event => {
-  if (event.request.url.includes('/api/')) {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  // Не кэшируем POST, API и сторонние запросы
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/')
+  ) {
     return;
   }
 
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then(response => {
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, responseClone);
-        });
+        if (response && response.ok && response.type === 'basic') {
+          const responseClone = response.clone();
+
+          event.waitUntil(
+            caches.open(CACHE_NAME).then(cache => {
+              return cache.put(request, responseClone);
+            })
+          );
+        }
+
         return response;
       })
       .catch(() => {
-        return caches.match(event.request);
+        return caches.match(request);
       })
   );
 });
