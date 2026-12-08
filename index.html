@@ -2430,18 +2430,32 @@ async function selectDailyTopic(button) {
   const topic = button.dataset.topic;
   window.selectedDailyTopic = topic;
 
-  if (getFreeQuestionsCount() >= 1) {
-    showMessage(
-      aiMessage,
-      'Бесплатный вопрос уже использован. Продолжить эту историю можно с помощью платного расклада.',
-      true
-    );
+  
+if (getFreeQuestionsCount() >= 1) {
+  const qInput = document.getElementById('question');
+  const section = document.getElementById('ai-tarot');
 
-    if (aiAnswer) {
-      aiAnswer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    return;
+  if (qInput) {
+    qInput.value = topic === 'У меня свой вопрос' ? '' : topic;
+    qInput.placeholder = 'Введите свой вопрос...';
   }
+
+  updateFormState();
+
+  showMessage(
+    aiMessage,
+    'Бесплатный вопрос уже использован. Введи свой вопрос и выбери глубину расклада ✧'
+  );
+
+  if (section) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  if (qInput) qInput.focus();
+
+  return;
+}
+
 
   if (topic === 'У меня свой вопрос') {
     const qInput = document.getElementById('question');
