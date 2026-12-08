@@ -2413,7 +2413,8 @@ function renderDailyCard() {
 }
 
 window.flipCard = renderDailyCard;
-function selectDailyTopic(button) {
+
+async function selectDailyTopic(button) {
   document.querySelectorAll('.daily-topic-option').forEach(option => {
     option.style.background = 'rgba(255,254,248,0.7)';
     option.style.borderColor = 'rgba(185,154,91,0.4)';
@@ -2422,7 +2423,57 @@ function selectDailyTopic(button) {
   button.style.background = 'rgba(185,154,91,0.12)';
   button.style.borderColor = '#B99A5B';
 
-  window.selectedDailyTopic = button.dataset.topic;
+  const topic = button.dataset.topic;
+  window.selectedDailyTopic = topic;
+
+  if (getFreeQuestionsCount() >= 1) {
+    showMessage(
+      aiMessage,
+      'Бесплатный вопрос уже использован. Продолжить эту историю можно с помощью платного расклада.',
+      true
+    );
+
+    if (aiAnswer) {
+      aiAnswer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return;
+  }
+
+  if (topic === 'У меня свой вопрос') {
+    const qInput = document.getElementById('question');
+    const section = document.getElementById('ai-tarot');
+
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    if (qInput) {
+      qInput.value = '';
+      qInput.placeholder = 'Напиши свой вопрос...';
+      qInput.focus();
+    }
+
+    showMessage(aiMessage, 'Напиши свой вопрос в поле ниже ✧');
+    return;
+  }
+
+  if (window.topicRequestInProgress) return;
+
+  window.topicRequestInProgress = true;
+
+  document.querySelectorAll('.daily-topic-option').forEach(option => {
+    option.disabled = true;
+  });
+
+  try {
+    await requestTarot(topic, false);
+  } finally {
+    window.topicRequestInProgress = false;
+
+    document.querySelectorAll('.daily-topic-option').forEach(option => {
+      option.disabled = false;
+    });
+  }
 }
 /* ============================================================
    4. ИИ-РАСКЛАД И ЛИМИТЫ
@@ -2516,36 +2567,129 @@ function updateFormState() {
 }
 
 
+
 function loadReadings() {
   if (!readingsList) return;
+
   let list = [];
-  try { list = JSON.parse(localStorage.getItem('myReadings')) || []; } catch (e) {}
-  list = list.filter(item => item && typeof item.answer === 'string' && typeof item.question === 'string');
+  try {
+    list = JSON.parse(localStorage.getItem('myReadings')) || [];
+  } catch (e) {}
+
+  list = list.filter(item =>
+    item &&
+    typeof item.answer === 'string' &&
+    typeof item.question === 'string'
+  );
+
   if (!list.length) {
-    readingsList.innerHTML = '<p class="muted" style="font-size:14px">Пока пусто. Задай первый вопрос — он сохранится здесь.</p>';
+    readingsList.innerHTML =
+      '<p class="muted" style="font-size:14px">Пока пусто. Задай первый вопрос — он сохранится здесь.</p>';
     return;
   }
-  readingsList.innerHTML = list.slice().reverse().map((item, index) => `
-    <div class="reading-item" style="margin-bottom: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 15px; background: #FFF;">
-      <div class="date" style="color: var(--gold); font-size: 12px; margin-bottom: 5px;">${item.date || 'Без даты'}</div>
-      <div class="q" style="font-weight: 600; margin-bottom: 10px; cursor: pointer;" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
-        ${escapeHtml(item.question || '')} <span style="font-size: 12px; color: var(--gold); font-weight: normal;">(нажмите, чтобы раскрыть)</span>
+
+  readingsList.innerHTML = list.slice().reverse().map(item => {
+    const cardsHtml = Array.isArray(item.cards) && item.cards.length
+      ? `
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0;">
+          ${item.cards.map(card => {
+            const imageFile = cardImages[card.name];
+
+            return `
+              <div style="width:100%;max-width:110px;text-align:center;">
+                ${imageFile ? `
+                  <img src="/icons/${imageFile}"
+                       alt="${escapeHtml(card.name)}"
+                       style="width:100%;border-radius:7px;display:block;">
+                ` : ''}
+                <div style="font-size:13px;font-weight:600;margin-top:7px;">
+                  ${escapeHtml(card.name)}
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+                  ${escapeHtml(card.position || '')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `
+      : '';
+
+    return `
+      <div class="reading-item" style="margin-bottom:10px;border:1px solid var(--line);border-radius:10px;padding:15px;background:#FFF;">
+        <div class="date" style="color:var(--gold);font-size:12px;margin-bottom:5px;">
+          ${escapeHtml(item.date || 'Без даты')}
+        </div>
+
+        <div class="q" style="font-weight:600;margin-bottom:10px;cursor:pointer;"
+             onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+          ${escapeHtml(item.question || '')}
+          <span style="font-size:12px;color:var(--gold);font-weight:normal;">
+            (нажмите, чтобы раскрыть)
+          </span>
+        </div>
+
+        <div class="a" style="display:none;color:var(--muted);font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">
+          ${cardsHtml}
+          ${formatTarotText(item.answer)}
+        </div>
       </div>
-      <div class="a" style="display: none; color: var(--muted); font-size: 14px; line-height: 1.5; border-top: 1px dashed var(--line); padding-top: 10px;">
-        ${formatTarotText(item.answer)}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
-function saveReading(question, answer) {
+
+function saveReading(question, answer, cards = [], spreadType = '') {
   let list = [];
-  try { list = JSON.parse(localStorage.getItem('myReadings')) || []; } catch (e) {}
-  list.push({ date: new Date().toLocaleString('ru-RU'), question, answer });
-  try { localStorage.setItem('myReadings', JSON.stringify(list)); } catch (e) {}
+
+  try {
+    list = JSON.parse(localStorage.getItem('myReadings')) || [];
+  } catch (e) {}
+
+  list.push({
+    date: new Date().toLocaleString('ru-RU'),
+    question,
+    answer,
+    cards,
+    spreadType
+  });
+
+  try {
+    localStorage.setItem('myReadings', JSON.stringify(list));
+  } catch (e) {}
+
   loadReadings();
 }
-
+ const cardImages = {
+            'Шут': '00_Fool.jpg', 'Маг': '01_Magician.jpg', 'Верховная Жрица': '02_High_Priestess.jpg',
+            'Императрица': '03_Empress.jpg', 'Император': '04_Emperor.jpg', 'Иерофант': '05_Hierophant.jpg',
+            'Влюбленные': '06_Lovers.jpg', 'Колесница': '07_Chariot.jpg', 'Сила': '08_Strength.jpg',
+            'Отшельник': '09_Hermit.jpg', 'Колесо Фортуны': '10_Wheel_of_Fortune.jpg', 'Справедливость': '11_Justice.jpg',
+            'Повешенный': '12_Hanged_Man.jpg', 'Смерть': '13_Death.jpg', 'Умеренность': '14_Temperance.jpg',
+            'Дьявол': '15_Devil.jpg', 'Башня': '16_Tower.jpg', 'Звезда': '17_Star.jpg',
+            'Луна': '18_Moon.jpg', 'Солнце': '19_Sun.jpg', 'Суд': '20_Judgement.jpg', 'Мир': '21_World.jpg',
+            'Туз Кубков': 'Cups01.jpg', 'Двойка Кубков': 'Cups02.jpg', 'Тройка Кубков': 'Cups03.jpg',
+            'Четверка Кубков': 'Cups04.jpg', 'Пятерка Кубков': 'Cups05.jpg', 'Шестерка Кубков': 'Cups06.jpg',
+            'Семерка Кубков': 'Cups07.jpg', 'Восьмерка Кубков': 'Cups08.jpg', 'Девятка Кубков': 'Cups09.jpg',
+            'Десятка Кубков': 'Cups10.jpg', 'Паж Кубков': 'Cups11.jpg', 'Рыцарь Кубков': 'Cups12.jpg',
+            'Королева Кубков': 'Cups13.jpg', 'Король Кубков': 'Cups14.jpg',
+            'Туз Пентаклей': 'Pentacles01.jpg', 'Двойка Пентаклей': 'Pentacles02.jpg', 'Тройка Пентаклей': 'Pentacles03.jpg',
+            'Четверка Пентаклей': 'Pentacles04.jpg', 'Пятерка Пентаклей': 'Pentacles05.jpg', 'Шестерка Пентаклей': 'Pentacles06.jpg',
+            'Семерка Пентаклей': 'Pentacles07.jpg', 'Восьмерка Пентаклей': 'Pentacles08.jpg', 'Девятка Пентаклей': 'Pentacles09.jpg',
+            'Десятка Пентаклей': 'Pentacles10.jpg', 'Паж Пентаклей': 'Pentacles11.jpg', 'Рыцарь Пентаклей': 'Pentacles12.jpg',
+            'Королева Пентаклей': 'Pentacles13.jpg', 'Король Пентаклей': 'Pentacles14.jpg',
+            'Туз Мечей': 'Swords01.jpg', 'Двойка Мечей': 'Swords02.jpg', 'Тройка Мечей': 'Swords03.jpg',
+            'Четверка Мечей': 'Swords04.jpg', 'Пятерка Мечей': 'Swords05.jpg', 'Шестерка Мечей': 'Swords06.jpg',
+            'Семерка Мечей': 'Swords07.jpg', 'Восьмерка Мечей': 'Swords08.jpg', 'Девятка Мечей': 'Swords09.jpg',
+            'Десятка Мечей': 'Swords10.jpg', 'Паж Мечей': 'Swords11.jpg', 'Рыцарь Мечей': 'Swords12.jpg',
+            'Королева Мечей': 'Swords13.jpg', 'Король Мечей': 'Swords14.jpg',
+            'Туз Жезлов': 'Wands01.jpg', 'Двойка Жезлов': 'Wands02.jpg', 'Тройка Жезлов': 'Wands03.jpg',
+            'Четверка Жезлов': 'Wands04.jpg', 'Пятерка Жезлов': 'Wands05.jpg', 'Шестерка Жезлов': 'Wands06.jpg',
+            'Семерка Жезлов': 'Wands07.jpg', 'Восьмерка Жезлов': 'Wands08.jpg', 'Девятка Жезлов': 'Wands09.jpg',
+            'Десятка Жезлов': 'Wands10.jpg', 'Паж Жезлов': 'Wands11.jpg', 'Рыцарь Жезлов': 'Wands12.jpg',
+            'Королева Жезлов': 'Wands13.jpg', 'Король Жезлов': 'Wands14.jpg'
+          }
+   
 async function requestTarot(question, isPaidContinuation = false) {
   if (aiSubmit) aiSubmit.disabled = true;
   showMessage(aiMessage, 'Карты раскладываются…');
@@ -2570,7 +2714,29 @@ async function requestTarot(question, isPaidContinuation = false) {
       throw new Error(errorData.error || 'Ошибка сети');
     }
     const data = await resp.json();
-    const answer = data.answer || data.text || 'Не удалось получить ответ.';
+
+const answer = data.answer || data.text || 'Не удалось получить ответ.';
+
+const freeCards = Array.isArray(data.cards) ? data.cards : [];
+
+const freeCardsHtml = freeCards.map(card => {
+  const imageFile = cardImages[card.name];
+
+  return `
+    <div style="width:100%;max-width:145px;text-align:center;">
+      ${imageFile
+        ? `<img src="/icons/${imageFile}" alt="${escapeHtml(card.name)}"
+             style="width:100%;border-radius:8px;display:block;margin-bottom:9px;">`
+        : ''}
+      <div style="font-weight:600;color:var(--text);font-size:14px;">
+        ${escapeHtml(card.name)}
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:5px;">
+        ${escapeHtml(card.position)}
+      </div>
+    </div>
+  `;
+}).join('');
 
     history.push({ role: 'user', text: question });
     history.push({ role: 'assistant', text: answer });
@@ -2626,17 +2792,29 @@ if (hasFreeLeft) {
   `;
 }
 
-      aiAnswer.innerHTML = `
+     
+aiAnswer.innerHTML = `
+        ${freeCardsHtml ? `
+          <div style="margin:20px 0;">
+            <div style="text-align:center;font-family:Georgia,serif;color:var(--gold);font-size:13px;letter-spacing:2px;margin-bottom:16px;">
+              ТВОИ ТРИ КАРТЫ
+            </div>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+              ${freeCardsHtml}
+            </div>
+          </div>
+        ` : ''}
         <div class="tarot-block">
           <p class="answer-text">${formatTarotText(answer)}</p>
         </div>
         ${buttonsHtml}
       `;
+
       aiAnswer.classList.add('visible');
     }
 
-    saveReading(question, answer);
-    if (!isPaidContinuation) incrementFreeQuestionsCount();
+saveReading(question, answer, data.cards || [], data.spreadType || '');
+     if (!isPaidContinuation) incrementFreeQuestionsCount();
     if (getFreeQuestionsCount() < 1) showMessage(aiMessage, '');
   } catch (err) {
     console.error(err);
@@ -2827,35 +3005,7 @@ async function checkPaidReading(paymentId = null) {
       if (data.status === 'success' && data.answer) {
         if (aiAnswer) {
           let text = data.answer;
-          const cardImages = {
-            'Шут': '00_Fool.jpg', 'Маг': '01_Magician.jpg', 'Верховная Жрица': '02_High_Priestess.jpg',
-            'Императрица': '03_Empress.jpg', 'Император': '04_Emperor.jpg', 'Иерофант': '05_Hierophant.jpg',
-            'Влюбленные': '06_Lovers.jpg', 'Колесница': '07_Chariot.jpg', 'Сила': '08_Strength.jpg',
-            'Отшельник': '09_Hermit.jpg', 'Колесо Фортуны': '10_Wheel_of_Fortune.jpg', 'Справедливость': '11_Justice.jpg',
-            'Повешенный': '12_Hanged_Man.jpg', 'Смерть': '13_Death.jpg', 'Умеренность': '14_Temperance.jpg',
-            'Дьявол': '15_Devil.jpg', 'Башня': '16_Tower.jpg', 'Звезда': '17_Star.jpg',
-            'Луна': '18_Moon.jpg', 'Солнце': '19_Sun.jpg', 'Суд': '20_Judgement.jpg', 'Мир': '21_World.jpg',
-            'Туз Кубков': 'Cups01.jpg', 'Двойка Кубков': 'Cups02.jpg', 'Тройка Кубков': 'Cups03.jpg',
-            'Четверка Кубков': 'Cups04.jpg', 'Пятерка Кубков': 'Cups05.jpg', 'Шестерка Кубков': 'Cups06.jpg',
-            'Семерка Кубков': 'Cups07.jpg', 'Восьмерка Кубков': 'Cups08.jpg', 'Девятка Кубков': 'Cups09.jpg',
-            'Десятка Кубков': 'Cups10.jpg', 'Паж Кубков': 'Cups11.jpg', 'Рыцарь Кубков': 'Cups12.jpg',
-            'Королева Кубков': 'Cups13.jpg', 'Король Кубков': 'Cups14.jpg',
-            'Туз Пентаклей': 'Pentacles01.jpg', 'Двойка Пентаклей': 'Pentacles02.jpg', 'Тройка Пентаклей': 'Pentacles03.jpg',
-            'Четверка Пентаклей': 'Pentacles04.jpg', 'Пятерка Пентаклей': 'Pentacles05.jpg', 'Шестерка Пентаклей': 'Pentacles06.jpg',
-            'Семерка Пентаклей': 'Pentacles07.jpg', 'Восьмерка Пентаклей': 'Pentacles08.jpg', 'Девятка Пентаклей': 'Pentacles09.jpg',
-            'Десятка Пентаклей': 'Pentacles10.jpg', 'Паж Пентаклей': 'Pentacles11.jpg', 'Рыцарь Пентаклей': 'Pentacles12.jpg',
-            'Королева Пентаклей': 'Pentacles13.jpg', 'Король Пентаклей': 'Pentacles14.jpg',
-            'Туз Мечей': 'Swords01.jpg', 'Двойка Мечей': 'Swords02.jpg', 'Тройка Мечей': 'Swords03.jpg',
-            'Четверка Мечей': 'Swords04.jpg', 'Пятерка Мечей': 'Swords05.jpg', 'Шестерка Мечей': 'Swords06.jpg',
-            'Семерка Мечей': 'Swords07.jpg', 'Восьмерка Мечей': 'Swords08.jpg', 'Девятка Мечей': 'Swords09.jpg',
-            'Десятка Мечей': 'Swords10.jpg', 'Паж Мечей': 'Swords11.jpg', 'Рыцарь Мечей': 'Swords12.jpg',
-            'Королева Мечей': 'Swords13.jpg', 'Король Мечей': 'Swords14.jpg',
-            'Туз Жезлов': 'Wands01.jpg', 'Двойка Жезлов': 'Wands02.jpg', 'Тройка Жезлов': 'Wands03.jpg',
-            'Четверка Жезлов': 'Wands04.jpg', 'Пятерка Жезлов': 'Wands05.jpg', 'Шестерка Жезлов': 'Wands06.jpg',
-            'Семерка Жезлов': 'Wands07.jpg', 'Восьмерка Жезлов': 'Wands08.jpg', 'Девятка Жезлов': 'Wands09.jpg',
-            'Десятка Жезлов': 'Wands10.jpg', 'Паж Жезлов': 'Wands11.jpg', 'Рыцарь Жезлов': 'Wands12.jpg',
-            'Королева Жезлов': 'Wands13.jpg', 'Король Жезлов': 'Wands14.jpg'
-          };
+         
 
         
 const getImg = (name) => {
@@ -3001,7 +3151,15 @@ if (blocks.length === 0 && cards.length === 0) {
         }
 
         const deeperQuestion = localStorage.getItem('pendingDeeperQuestion') || '';
-        if (deeperQuestion) saveReading(deeperQuestion, data.answer);
+
+if (deeperQuestion) {
+  saveReading(
+    deeperQuestion,
+    data.answer,
+    data.cards || [],
+    data.spreadType || ''
+  );
+}
         localStorage.removeItem('pendingPaymentId');
         localStorage.removeItem('pendingDeeperQuestion');
 
