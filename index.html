@@ -372,6 +372,42 @@ color:var(--gold);
 .reading-item .date{color:var(--gold);font-size:12px;margin-bottom:4px}
 .reading-item .q{font-weight:600;margin-bottom:6px}
 .reading-item .a{color:var(--muted)}
+      /* Более свободное оформление расклада на телефоне */
+@media (max-width: 600px) {
+  #ai-answer {
+    padding: 12px 9px;
+    margin: 14px -8px 0;
+    border-width: 1px;
+    border-radius: 10px;
+  }
+
+  #ai-answer .answer-text {
+    font-size: 15px;
+    line-height: 1.75;
+    padding: 0 3px;
+  }
+
+  #ai-answer .tarot-block {
+    padding: 13px 12px;
+    margin-top: 14px;
+    border: 1px solid rgba(185,154,91,0.55);
+    border-left: 2px solid var(--gold);
+    border-radius: 8px;
+  }
+
+  #ai-answer .tarot-block p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  #ai-answer .tarot-block strong {
+    font-size: 15px;
+  }
+
+  .reading-item {
+    padding: 12px;
+  }
+}
 
 <section class="section" id="reviews">
   <div class="container">
@@ -1104,13 +1140,33 @@ color: #29252A !important;
     ✧ Каждую пятницу — 1 вопрос для тебя бесплатно.
 </p>
   </div>
-   <div class="my-readings" id="my-readings" style="margin-top:30px;">
-  <h3>Мои расклады</h3>
-  <div id="readings-list">
-    <p class="muted" style="font-size:14px">
-      Пока пусто. Задай первый вопрос — он сохранится здесь.
-    </p>
-  </div>
+<div class="my-readings" id="my-readings" style="margin-top:30px;">
+  <details style="
+    background:rgba(255,254,248,0.7);
+    border:1px solid rgba(185,154,91,0.4);
+    border-radius:12px;
+    padding:16px 20px;
+  ">
+    <summary style="
+      color:#29252A;
+      font-size:16px;
+      font-weight:500;
+      cursor:pointer;
+      list-style:none;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    ">
+      Мои расклады
+      <span style="color:#B99A5B;font-size:20px;">＋</span>
+    </summary>
+
+    <div id="readings-list" style="margin-top:18px;">
+      <p class="muted" style="font-size:14px">
+        Пока пусто. Задай первый вопрос — он сохранится здесь.
+      </p>
+    </div>
+  </details>
 </div>
 
   <p id="ai-message" class="disclaimer" aria-live="polite"></p>
@@ -2758,24 +2814,35 @@ const answer = data.answer || data.text || 'Не удалось получить
 
 const freeCards = Array.isArray(data.cards) ? data.cards : [];
 
-const freeCardsHtml = freeCards.map(card => {
-  const imageFile = cardImages[card.name];
+const freeCardsHtml = `
+  <div style="
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+    width:100%;
+    align-items:start;
+    margin:18px 0;
+  ">
+    ${freeCards.map(card => {
+      const imageFile = cardImages[card.name];
 
-  return `
-    <div style="width:100%;max-width:145px;text-align:center;">
-      ${imageFile
-        ? `<img src="/icons/${imageFile}" alt="${escapeHtml(card.name)}"
-             style="width:100%;border-radius:8px;display:block;margin-bottom:9px;">`
-        : ''}
-      <div style="font-weight:600;color:var(--text);font-size:14px;">
-        ${escapeHtml(card.name)}
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin-top:5px;">
-        ${escapeHtml(card.position)}
-      </div>
-    </div>
-  `;
-}).join('');
+      return `
+        <div style="min-width:0;text-align:center;">
+          ${imageFile
+            ? `<img src="/icons/${imageFile}" alt="${escapeHtml(card.name)}"
+                 style="width:100%;max-width:145px;border-radius:8px;display:block;margin:0 auto 9px;">`
+            : ''}
+          <div style="font-weight:600;color:var(--text);font-size:13px;overflow-wrap:anywhere;">
+            ${escapeHtml(card.name)}
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:5px;">
+            ${escapeHtml(card.position)}
+          </div>
+        </div>
+      `;
+    }).join('')}
+  </div>
+`;
 
     history.push({ role: 'user', text: question });
     history.push({ role: 'assistant', text: answer });
