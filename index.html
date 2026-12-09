@@ -2554,8 +2554,15 @@ if (getFreeQuestionsCount() >= 1) {
   const card = document.querySelector('#ai-tarot .ai-card');
 
   // Открываем существующую форму
-  if (card) card.classList.add('show-paid-form');
-  if (form) form.classList.add('show-paid-form');
+if (card) {
+  card.classList.add('show-paid-form');
+  card.style.setProperty('display', 'block', 'important');
+}
+
+if (form) {
+  form.classList.add('show-paid-form');
+  form.style.setProperty('display', 'block', 'important');
+}
 
   // Меняем заголовок формы
   if (form) {
