@@ -1835,12 +1835,20 @@ color: #29252A !important;
   background: #29252A;
   border-radius: 2px;
 }
-  #ai-form {
-  display: none !important;
+ #ai-form {
+  display: none;
 }
 
 #ai-tarot .ai-card {
-  display: none !important;
+  display: none;
+}
+
+#ai-tarot .ai-card.show-paid-form {
+  display: block !important;
+}
+
+#ai-tarot #ai-form.show-paid-form {
+  display: block !important;
 }
 </style>
 
@@ -2542,6 +2550,23 @@ async function selectDailyTopic(button) {
 if (getFreeQuestionsCount() >= 1) {
   const qInput = document.getElementById('question');
   const section = document.getElementById('ai-tarot');
+  const form = document.getElementById('ai-form');
+  const card = document.querySelector('#ai-tarot .ai-card');
+
+  // Открываем существующую форму
+  if (card) card.classList.add('show-paid-form');
+  if (form) form.classList.add('show-paid-form');
+
+  // Меняем заголовок формы
+  if (form) {
+    const heading = form.querySelector('p.eyebrow');
+    const description = form.querySelector('p:not(.eyebrow)');
+
+    if (heading) heading.textContent = '✧ Продолжение твоей истории';
+    if (description) {
+      description.textContent = 'Уточни свой вопрос и выбери глубину расклада.';
+    }
+  }
 
   if (qInput) {
     qInput.value = topic === 'У меня свой вопрос' ? '' : topic;
@@ -2549,11 +2574,6 @@ if (getFreeQuestionsCount() >= 1) {
   }
 
   updateFormState();
-
-  showMessage(
-    aiMessage,
-    'Бесплатный вопрос уже использован. Введи свой вопрос и выбери глубину расклада ✧'
-  );
 
   if (section) {
     section.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2671,9 +2691,15 @@ function updateFormState() {
         container.appendChild(btn);
       });
 
-      if (aiSubmit && aiSubmit.parentNode) {
-        aiSubmit.parentNode.appendChild(container);
-      }
+      const actions = aiSubmit
+  ? aiSubmit.closest('.ai-actions')
+  : null;
+
+if (actions && actions.parentNode) {
+  actions.parentNode.insertBefore(container, actions.nextSibling);
+} else if (aiForm) {
+  aiForm.appendChild(container);
+}
     }
 
     if (aiMessage) {
