@@ -3091,9 +3091,7 @@ async function checkPaidReading(paymentId = null) {
   if (!paymentId) paymentId = localStorage.getItem('pendingPaymentId');
   if (!paymentId) return;
 
-  const section = document.getElementById('ai-tarot');
-  if (section) section.scrollIntoView({ behavior: 'smooth' });
-  showMessage(aiMessage, 'Оплата прошла! Карты раскладываются... Это может занять до 20 секунд ✧');
+  showMessage(aiMessage, 'Проверяем оплату и готовим твой расклад ✧');
 
   let attempts = 0;
   const maxAttempts = 15;
@@ -3284,16 +3282,11 @@ if (deeperQuestion) {
     await new Promise(resolve => setTimeout(resolve, 3000));
   }
 
-  showMessage(aiMessage, 'Карты все еще раскладываются. Нажмите кнопку ниже, чтобы проверить готовность.', false);
-  if (!document.getElementById('check-again-btn')) {
-    const btn = document.createElement('button');
-    btn.id = 'check-again-btn';
-    btn.className = 'btn';
-    btn.textContent = 'Проверить еще раз ✧';
-    btn.style.marginTop = '10px';
-    btn.onclick = () => { btn.remove(); checkPaidReading(paymentId); };
-    aiMessage.parentNode.appendChild(btn);
-  }
+ showMessage(
+  aiMessage,
+  'Твой расклад готовится. Он появится здесь, как только будет готов ✧',
+  false
+);
 }
 
   window.receiveApprovedReviews = function(reviews) {
