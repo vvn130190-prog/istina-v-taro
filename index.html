@@ -2426,10 +2426,23 @@ try {
     '<span style="font-family:Georgia,serif;font-size:12px;">СОЧЕТАНИЕ ДВУХ КАРТ</span>';
 }
 
-    if (combinedMeaning) {
-      combinedMeaning.textContent = data.answer;
-      combinedMeaning.style.whiteSpace = 'pre-line';
-    }
+   if (combinedMeaning) {
+  combinedMeaning.textContent = data.answer;
+  combinedMeaning.style.whiteSpace = 'pre-line';
+  combinedMeaning.style.display = 'none';
+}
+
+if (combinedCard && combinedMeaning) {
+  combinedCard.style.cursor = 'pointer';
+  combinedCard.setAttribute('role', 'button');
+  combinedCard.setAttribute('tabindex', '0');
+  combinedCard.setAttribute('aria-label', 'Нажми, чтобы прочитать послание');
+
+  combinedCard.onclick = () => {
+    combinedMeaning.style.display =
+      combinedMeaning.style.display === 'none' ? 'block' : 'none';
+  };
+}
 
     if (openButton) {
       openButton.textContent = 'Карты открыты ✧';
