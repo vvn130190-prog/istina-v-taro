@@ -3265,56 +3265,118 @@ const cards = Array.isArray(data.cards) ? data.cards : [];
 
 let html = '';
 
+
 if (cards.length > 0) {
-  const cardsHtml = cards.map(card => `
-    <div style="
-      text-align:center;
-      width:100%;
-      min-width:0;
-      margin:0;
-      box-sizing:border-box;
-    ">
+  const cardsHtml = cards.map(card => {
+    const cardName = String(card.name || '');
+    const normalizedName = cardName
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .trim();
+
+    let imageFile = null;
+
+    for (const [key, img] of Object.entries(cardImages)) {
+      const normalizedKey = key
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .trim();
+
+      if (
+        normalizedName === normalizedKey ||
+        normalizedName.startsWith(normalizedKey + ' ') ||
+        normalizedName.startsWith(normalizedKey + ',') ||
+        normalizedName.startsWith(normalizedKey + ':')
+      ) {
+        imageFile = img;
+        break;
+      }
+    }
+
+    return `
       <div style="
-        color:var(--gold);
-        font-size:11px;
-        font-weight:600;
-        margin-bottom:6px;
-        min-height:28px;
-      ">${card.position || 'Карта'}</div>
-      ${getImg(card.name)}
-    </div>
-  `).join('');
+        min-width:0;
+        text-align:center;
+        box-sizing:border-box;
+      ">
+        <div style="
+          min-height:32px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          color:#77717A;
+          font-size:11px;
+          line-height:1.35;
+          margin-bottom:8px;
+        ">
+          ${escapeHtml(card.position || 'Карта')}
+        </div>
+
+        ${imageFile
+          ? `<img
+              src="/icons/${imageFile}"
+              alt="${escapeHtml(cardName)}"
+              style="
+                display:block;
+                width:100%;
+                max-width:145px;
+                height:auto;
+                margin:0 auto;
+                border-radius:7px;
+                border:1px solid #B99A5B;
+                box-shadow:0 3px 12px rgba(185,154,91,0.16);
+              "
+            >`
+          : `<div style="font-size:11px;color:#77717A;">Изображение не найдено</div>`
+        }
+
+        <div style="
+          color:#29252A;
+          font-size:12px;
+          font-weight:600;
+          line-height:1.35;
+          margin-top:8px;
+          overflow-wrap:anywhere;
+        ">
+          ${escapeHtml(cardName)}
+        </div>
+      </div>
+    `;
+  }).join('');
 
   html += `
-   <div class="result-cards-panel" style="
-      margin-bottom:20px;
-      background:rgba(255,255,255,0.6);
-      padding:12px;
-      border-radius:12px;
-      border:1px solid var(--line);
+    <div style="
+      margin:20px 0;
+      padding:15px 10px;
+      background:#FFFEF8;
+      border:1px solid #B99A5B;
+      border-radius:13px;
+      box-shadow:0 3px 14px rgba(185,154,91,0.08);
     ">
       <div style="
-        font-weight:bold;
-        color:var(--gold);
-        font-family:Georgia,serif;
-        font-size:17px;
         text-align:center;
-        margin-bottom:14px;
+        color:#B99A5B;
+        font-family:Georgia,serif;
+        font-size:13px;
+        letter-spacing:2px;
+        margin-bottom:17px;
       ">
-        Выпавшие карты
+        ВЫПАВШИЕ КАРТЫ
       </div>
 
-      <div class="result-cards-grid" style="
+      <div style="
         display:grid;
         grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:7px;
+        gap:9px;
         align-items:start;
+        width:100%;
       ">
         ${cardsHtml}
       </div>
     </div>
   `;
 }
+
 const blocks = text.split('###').filter(b => b.trim() !== '');
 
 blocks.forEach(block => {
