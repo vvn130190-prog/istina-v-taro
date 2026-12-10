@@ -2846,13 +2846,11 @@ function loadReadings() {
   readingsList.innerHTML = list.slice().reverse().map(item => {
     const cardsHtml = Array.isArray(item.cards) && item.cards.length
       ? `
-        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0;">
-          ${item.cards.map(card => {
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:15px 0;align-items:start;">${item.cards.map(card => {
             const imageFile = cardImages[card.name];
 
             return `
-              <div style="width:100%;max-width:110px;text-align:center;">
-                ${imageFile ? `
+<div style="min-width:0;text-align:center;">                ${imageFile ? `
                   <img src="/icons/${imageFile}"
                        alt="${escapeHtml(card.name)}"
                        style="width:100%;border-radius:7px;display:block;">
@@ -3283,16 +3281,17 @@ if (cards.length > 0) {
   const cardsHtml = cards.map(card => `
     <div style="
       text-align:center;
-      width:110px;
-      flex: 0 0 110px;
-      margin:8px;
+      width:100%;
+      min-width:0;
+      margin:0;
+      box-sizing:border-box;
     ">
       <div style="
         color:var(--gold);
-        font-size:13px;
+        font-size:11px;
         font-weight:600;
-        margin-bottom:8px;
-        min-height:34px;
+        margin-bottom:6px;
+        min-height:28px;
       ">${card.position || 'Карта'}</div>
       ${getImg(card.name)}
     </div>
@@ -3300,9 +3299,9 @@ if (cards.length > 0) {
 
   html += `
    <div class="result-cards-panel" style="
-      margin-bottom:30px;
+      margin-bottom:20px;
       background:rgba(255,255,255,0.6);
-      padding:20px;
+      padding:12px;
       border-radius:12px;
       border:1px solid var(--line);
     ">
@@ -3310,26 +3309,24 @@ if (cards.length > 0) {
         font-weight:bold;
         color:var(--gold);
         font-family:Georgia,serif;
-        font-size:20px;
+        font-size:17px;
         text-align:center;
-        margin-bottom:20px;
+        margin-bottom:14px;
       ">
         Выпавшие карты
       </div>
 
       <div class="result-cards-grid" style="
-        display:flex;
-        flex-wrap:wrap;
-        gap:8px;
-        justify-content:center;
-        align-items:flex-start;
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:7px;
+        align-items:start;
       ">
         ${cardsHtml}
       </div>
     </div>
   `;
 }
-
 const blocks = text.split('###').filter(b => b.trim() !== '');
 
 blocks.forEach(block => {
