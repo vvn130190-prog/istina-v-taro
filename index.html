@@ -2712,12 +2712,38 @@ const aiMessage = document.getElementById('new-tarot-message');
 const aiAnswer = document.getElementById('new-tarot-result');
 const readingsList = document.getElementById('readings-list');
 
+function getCurrentFridayKey() {
+  const now = new Date();
+  const day = now.getDay();
+
+  // Находим последнюю пятницу
+  const daysSinceFriday = (day - 5 + 7) % 7;
+  const friday = new Date(now);
+  friday.setDate(now.getDate() - daysSinceFriday);
+
+  return [
+    friday.getFullYear(),
+    String(friday.getMonth() + 1).padStart(2, '0'),
+    String(friday.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
 function getFreeQuestionsCount() {
+  const savedFriday = localStorage.getItem('freeQuestionFriday');
+  const currentFriday = getCurrentFridayKey();
+
+  if (savedFriday !== currentFriday) {
+    return 0;
+  }
+
   return parseInt(localStorage.getItem('freeQuestionsCount') || '0', 10);
 }
+
 function setFreeQuestionsCount(n) {
   localStorage.setItem('freeQuestionsCount', String(n));
+  localStorage.setItem('freeQuestionFriday', getCurrentFridayKey());
 }
+
 function incrementFreeQuestionsCount() {
   setFreeQuestionsCount(getFreeQuestionsCount() + 1);
 }
@@ -2781,10 +2807,6 @@ if (actions && actions.parentNode) {
 } else if (aiForm) {
   aiForm.appendChild(container);
 }
-    }
-
-    if (aiMessage) {
-      showMessage(aiMessage, 'Ваш бесплатный вопрос использован. Вы можете выбрать более подробный расклад.', false);
     }
 
   } else {
@@ -3009,8 +3031,15 @@ aiAnswer.innerHTML = `
     }
 
 saveReading(question, answer, data.cards || [], data.spreadType || '');
-     if (!isPaidContinuation) incrementFreeQuestionsCount();
-    if (getFreeQuestionsCount() < 1) showMessage(aiMessage, '');
+
+if (!isPaidContinuation) {
+  incrementFreeQuestionsCount();
+  showReviewForm();
+}
+
+if (getFreeQuestionsCount() < 1) {
+  showMessage(aiMessage, '');
+}
    } catch (err) {
     console.error(err);
     showMessage(aiMessage, 'Ошибка: ' + err.message, true);
