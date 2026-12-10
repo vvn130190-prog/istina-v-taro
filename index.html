@@ -1976,8 +1976,7 @@ function selectTopic(questionText, amount, spreadType = 'single') {
     <div class="custom-question-box">
 <h2>Задай свой вопрос</h2><p>Опиши своими словами, что тебя волнует и на что ты хочешь получить ответ.</p>
       <textarea id="custom-question-input" placeholder="Напиши свой вопрос..." rows="5"></textarea>
-      <button type="button" onclick="submitCustomQuestion()">Перейти к оплате — 99 ₽</button>
-      <button type="button" class="custom-question-cancel" onclick="document.getElementById('custom-question-modal').remove()">Отмена</button>
+<button type="button" onclick="submitCustomQuestion()">Получить бесплатный расклад ✧</button>      <button type="button" class="custom-question-cancel" onclick="document.getElementById('custom-question-modal').remove()">Отмена</button>
     </div>
   `;
 
@@ -2004,11 +2003,22 @@ function submitCustomQuestion() {
   const mainInput = document.getElementById('question');
   if (mainInput) mainInput.value = question;
 
-  localStorage.setItem('pendingDeeperQuestion', question);
-  localStorage.setItem('pendingSpreadType', 'custom_question');
-  localStorage.removeItem('pendingPackQuestions');
+  if (getFreeQuestionsCount() >= 1) {
+    localStorage.setItem('pendingDeeperQuestion', question);
 
-  window.openPaymentForm('Свой вопрос — 99 ₽', 99, 'custom_question');
+    const paidInput = document.getElementById('paid-question');
+    const panel = document.getElementById('paid-continuation-panel');
+
+    if (paidInput) paidInput.value = question;
+    if (panel) {
+      panel.style.display = 'block';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    return;
+  }
+
+  requestTarot(question, false);
 }
 function selectPack(packageName, questions, spreadType) {
   localStorage.setItem('pendingPackQuestions', JSON.stringify(questions));
