@@ -2818,8 +2818,29 @@ function loadReadings() {
     const cardsHtml = Array.isArray(item.cards) && item.cards.length
       ? `
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:15px 0;align-items:start;">${item.cards.map(card => {
-            const imageFile = cardImages[card.name];
+const normalizedName = String(card.name || '')
+  .toLowerCase()
+  .replace(/ё/g, 'е')
+  .trim();
 
+let imageFile = null;
+
+for (const [key, img] of Object.entries(cardImages)) {
+  const normalizedKey = key
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .trim();
+
+  if (
+    normalizedName === normalizedKey ||
+    normalizedName.startsWith(normalizedKey + ' ') ||
+    normalizedName.startsWith(normalizedKey + ',') ||
+    normalizedName.startsWith(normalizedKey + ':')
+  ) {
+    imageFile = img;
+    break;
+  }
+}
             return `
 <div style="min-width:0;text-align:center;">                ${imageFile ? `
                   <img src="/icons/${imageFile}"
