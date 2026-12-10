@@ -2853,8 +2853,7 @@ function loadReadings() {
 <div style="min-width:0;text-align:center;">                ${imageFile ? `
                   <img src="/icons/${imageFile}"
                        alt="${escapeHtml(card.name)}"
-                       style="width:100%;border-radius:7px;display:block;">
-                ` : ''}
+style="width:100%;border-radius:7px;border:1px solid #B99A5B;box-shadow:0 2px 6px rgba(185,154,91,0.12);display:block;"` : ''}
                 <div style="font-size:13px;font-weight:600;margin-top:7px;">
                   ${escapeHtml(card.name)}
                 </div>
@@ -2869,7 +2868,7 @@ function loadReadings() {
       : '';
 
     return `
-      <div class="reading-item" style="margin-bottom:10px;border:1px solid var(--line);border-radius:10px;padding:15px;background:#FFF;">
+      <div class="reading-item" style="margin-bottom:10px;border:none;border-radius:10px;padding:15px;background:#FFF;">
         <div class="date" style="color:var(--gold);font-size:12px;margin-bottom:5px;">
           ${escapeHtml(item.date || 'Без даты')}
         </div>
@@ -2882,9 +2881,7 @@ function loadReadings() {
           </span>
         </div>
 
-        <div class="a" style="display:none;color:var(--muted);font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">
-          ${cardsHtml}
-          ${formatTarotText(item.answer)}
+<div class="a" style="display:none;color:#39343A;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">          ${formatTarotText(item.answer)}
         </div>
       </div>
     `;
@@ -3266,8 +3263,7 @@ const getImg = (name) => {
   }
 
   return `<div style="text-align:center; width:90px; flex-shrink:0; margin:0 5px;">
-    <img src="/icons/${file}" alt="${name}" style="width:100%; border-radius:8px; border:1px solid var(--gold); box-shadow:0 4px 10px rgba(0,0,0,0.15);">
-    <div style="font-size:12px; color:var(--gold); margin-top:6px; font-weight:600;">${name}</div>
+<img src="/icons/${file}" alt="${name}" style="width:100%; border-radius:8px; border:1px solid #B99A5B; box-shadow:0 2px 6px rgba(185,154,91,0.12); display:block;">    <div style="font-size:12px; color:var(--gold); margin-top:6px; font-weight:600;">${name}</div>
   </div>`;
 };
 
