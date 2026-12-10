@@ -3269,6 +3269,11 @@ const getImg = (name) => {
 
        
 const cards = Array.isArray(data.cards) ? data.cards : [];
+           showMessage(
+  aiMessage,
+  'Диагностика: карт получено — ' +
+  (Array.isArray(data.cards) ? data.cards.length : 'нет массива')
+);
 
 let html = '';
 
