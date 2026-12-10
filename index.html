@@ -3217,6 +3217,13 @@ async function checkPaidReading(paymentId = null) {
         body: JSON.stringify({ orderId: paymentId })
       });
       const data = await response.json();
+       console.log('ПРОВЕРКА РАСКЛАДА:', {
+  status: data.status,
+  answer: !!data.answer,
+  cards: data.cards,
+  cardsCount: Array.isArray(data.cards) ? data.cards.length : 'не массив',
+  paymentId
+});
       if (!response.ok) throw new Error(data.error || 'Ошибка получения расклада');
 
       if (data.status === 'success' && data.answer) {
