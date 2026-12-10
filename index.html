@@ -318,8 +318,8 @@ color:var(--gold);
 #ai-answer{
     white-space:normal;
     background:rgba(255,254,248,0.35);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
+border:none;
+   border-radius:var(--radius);
     padding:20px;
     margin-top:20px;
     display:none;
@@ -331,7 +331,7 @@ color:var(--gold);
 #ai-answer .answer-text {
     font-size: 16px;
     line-height: 1.7;
-    color: var(--text);
+color: #39343A; 
 }
 
 #ai-answer .tarot-block {
@@ -3016,9 +3016,7 @@ aiAnswer.innerHTML = `
             <div style="text-align:center;font-family:Georgia,serif;color:var(--gold);font-size:13px;letter-spacing:2px;margin-bottom:16px;">
               ТВОИ ТРИ КАРТЫ
             </div>
-            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-              ${freeCardsHtml}
-            </div>
+            ${freeCardsHtml}
           </div>
         ` : ''}
         <div class="tarot-block">
