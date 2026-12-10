@@ -1240,26 +1240,87 @@ color: #29252A !important;
 </section>
 </div>
    <div class="photo-panel photo-panel-3">
+
 <section class="section" id="ai-tarot">
   <div class="container">
-     
     <div class="ai-card card">
-      <form id="ai-form" novalidate>
-<p class="eyebrow" style="display:block;font-size:1.2em;margin:0 0 8px;">✧ Первый вопрос — бесплатно</p>
-<p style="color:#77717A;font-size:13px;margin:0 0 18px;">Задай свой вопрос и получи ответ за минуту.</p>
-        <label for="question" class="eyebrow" style="display:block;margin-bottom:8px">Твой вопрос</label>
-        <textarea id="question" name="question" maxlength="1000" required placeholder="Что произошло? Что тебя тревожит?"></textarea>
-       <div class="ai-actions">
-  <button type="submit" class="btn" id="ai-submit">Получить расклад ✧</button>
-  <button type="button" class="btn btn-outline" id="voice-btn" title="Говорить вопрос голосом" style="width:auto;min-width:0;padding:8px 14px;font-size:13px;">🎤 Голосом</button>
-</div>
-        <p class="hint"><strong>Не знаешь, как задать вопрос?</strong> Просто расскажи, что происходит — мы поможем сформулировать.</p>
-        <p class="disclaimer">Расклад носит информационно-развлекательный характер и не является предсказанием будущего, медицинской или психологической помощью.</p>
-      </form>
-      
+
+      <div id="new-tarot-interface">
+
+        <p class="eyebrow" style="font-size:1.2em;margin:0 0 8px;text-align:center;">
+          ✧ Первый вопрос — бесплатно
+        </p>
+
+        <p style="color:#77717A;font-size:13px;margin:0 0 22px;text-align:center;">
+          Выбери тему или задай свой вопрос.
+        </p>
+
+        <div id="new-tarot-message" aria-live="polite"></div>
+
+        <div id="new-tarot-result"></div>
+
+        <div id="new-tarot-topics">
+          <button type="button" class="daily-topic-option" data-topic="Что происходит в моих отношениях?">
+            Что происходит в моих отношениях?
+          </button>
+
+          <button type="button" class="daily-topic-option" data-topic="Что чувствует ко мне этот человек?">
+            Что чувствует ко мне этот человек?
+          </button>
+
+          <button type="button" class="daily-topic-option" data-topic="Какой выбор будет для меня важнее?">
+            Какой выбор будет для меня важнее?
+          </button>
+
+          <button type="button" class="daily-topic-option" data-topic="Что сейчас происходит в моей жизни?">
+            Что сейчас происходит в моей жизни?
+          </button>
+
+          <button type="button" class="daily-topic-option" data-topic="У меня свой вопрос">
+            У меня свой вопрос ✧
+          </button>
+        </div>
+
+        <div id="new-custom-question" style="display:none;margin-top:18px;">
+          <textarea id="new-custom-question-input"
+            maxlength="1000"
+            placeholder="Напиши свой вопрос..."
+            style="width:100%;min-height:110px;padding:15px;border:1px solid var(--gold);border-radius:12px;font:inherit;"></textarea>
+
+          <button type="button" class="btn" id="new-custom-question-submit"
+  onclick="submitCustomQuestion()">
+  Получить расклад ✧
+</button>
+        </div>
+
+        <div id="paid-continuation-panel" style="display:none;margin:24px 0;">
+          <p class="eyebrow">✧ ПРОДОЛЖЕНИЕ ТВОЕЙ ИСТОРИИ</p>
+          <p style="font-size:18px;font-weight:600;text-align:center;">
+            Хочешь разобраться глубже?
+          </p>
+          <p style="font-size:14px;color:var(--muted);text-align:center;">
+            Уточни свой вопрос и выбери глубину расклада.
+          </p>
+          <textarea id="paid-question" maxlength="1000"
+            placeholder="Напиши свой вопрос..."
+            style="width:100%;min-height:110px;padding:15px;border:1px solid var(--gold);border-radius:12px;font:inherit;"></textarea>
+          <div id="paid-tariffs" style="display:grid;gap:10px;margin-top:15px;"></div>
+        </div>
+
+        <div id="new-my-readings" style="margin-top:30px;">
+          <h3>Мои расклады</h3>
+          <div id="readings-list">
+            <p class="muted" style="font-size:14px;">
+              Пока пусто. Задай первый вопрос — он сохранится здесь.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </div>
-   </div>
 </section>
+
      <section class="section" id="topics">
   <div class="container">
     <div class="section-head">
@@ -1967,49 +2028,35 @@ function selectTopic(questionText, amount, spreadType = 'single') {
 
 
    function openCustomQuestionForm() {
-  const oldModal = document.getElementById('custom-question-modal');
-  if (oldModal) oldModal.remove();
+  const form = document.getElementById('new-custom-question');
+  const input = document.getElementById('new-custom-question-input');
 
-  const modal = document.createElement('div');
-  modal.id = 'custom-question-modal';
-  modal.innerHTML = `
-    <div class="custom-question-box">
-<h2>Задай свой вопрос</h2><p>Опиши своими словами, что тебя волнует и на что ты хочешь получить ответ.</p>
-      <textarea id="custom-question-input" placeholder="Напиши свой вопрос..." rows="5"></textarea>
-<button type="button" onclick="submitCustomQuestion()">Получить бесплатный расклад ✧</button>      <button type="button" class="custom-question-cancel" onclick="document.getElementById('custom-question-modal').remove()">Отмена</button>
-    </div>
-  `;
+  if (form) {
+    form.style.display = 'block';
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 
-  document.body.appendChild(modal);
-
-  modal.addEventListener('click', function(event) {
-    if (event.target === modal) {
-      modal.remove();
-    }
-  });
+  if (input) input.focus();
 }
 
 function submitCustomQuestion() {
-  const input = document.getElementById('custom-question-input');
+  const input = document.getElementById('new-custom-question-input');
   const question = input ? input.value.trim() : '';
 
   if (!question) {
-    alert('Пожалуйста, напиши свой вопрос.');
+    showMessage(aiMessage, 'Напиши, пожалуйста, свой вопрос.', true);
+    if (input) input.focus();
     return;
   }
 
-  document.getElementById('custom-question-modal').remove();
-
-  const mainInput = document.getElementById('question');
-  if (mainInput) mainInput.value = question;
-
   if (getFreeQuestionsCount() >= 1) {
-    localStorage.setItem('pendingDeeperQuestion', question);
-
     const paidInput = document.getElementById('paid-question');
     const panel = document.getElementById('paid-continuation-panel');
 
+    localStorage.setItem('pendingDeeperQuestion', question);
+
     if (paidInput) paidInput.value = question;
+
     if (panel) {
       panel.style.display = 'block';
       panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2018,6 +2065,7 @@ function submitCustomQuestion() {
     return;
   }
 
+  input.value = '';
   requestTarot(question, false);
 }
 function selectPack(packageName, questions, spreadType) {
@@ -2570,6 +2618,7 @@ function renderDailyCard() {
 
 window.flipCard = renderDailyCard;
 
+
 async function selectDailyTopic(button) {
   document.querySelectorAll('.daily-topic-option').forEach(option => {
     option.style.background = 'rgba(255,254,248,0.7)';
@@ -2584,71 +2633,72 @@ async function selectDailyTopic(button) {
 
   // Если бесплатный вопрос уже использован
   if (getFreeQuestionsCount() >= 1) {
-   if (getFreeQuestionsCount() >= 1) {
-  const panel = document.getElementById('paid-continuation-panel');
-  const paidInput = document.getElementById('paid-question');
-  const tariffsBox = document.getElementById('paid-tariffs');
+    const panel = document.getElementById('paid-continuation-panel');
+    const paidInput = document.getElementById('paid-question');
+    const tariffsBox = document.getElementById('paid-tariffs');
 
-  if (panel) panel.style.display = 'block';
+    if (panel) panel.style.display = 'block';
 
-  if (paidInput) {
-    paidInput.value = topic === 'У меня свой вопрос' ? '' : topic;
-    paidInput.placeholder = topic === 'У меня свой вопрос'
-      ? 'Напиши свой вопрос...'
-      : 'Можешь уточнить свой вопрос...';
+    if (paidInput) {
+      paidInput.value = topic === 'У меня свой вопрос' ? '' : topic;
+      paidInput.placeholder = topic === 'У меня свой вопрос'
+        ? 'Напиши свой вопрос...'
+        : 'Можешь уточнить свой вопрос...';
+    }
+
+    if (tariffsBox) {
+      const tariffs = [
+        { name: 'Расклад на 3 карты — 99 ₽', amount: 99, type: 'ai_3' },
+        { name: 'Глубокий расклад на 5 карт — 199 ₽', amount: 199, type: 'ai_5' },
+        { name: 'Расширенный расклад на 7 карт — 299 ₽', amount: 299, type: 'ai_7' }
+      ];
+
+      tariffsBox.innerHTML = '';
+
+      tariffs.forEach(tariff => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.textContent = tariff.name;
+        btn.style.width = '100%';
+
+        btn.onclick = () => {
+          const question = paidInput ? paidInput.value.trim() : '';
+
+          if (!question) {
+            showMessage(aiMessage, 'Напиши свой вопрос перед выбором расклада.', true);
+            if (paidInput) paidInput.focus();
+            return;
+          }
+
+          localStorage.setItem('pendingDeeperQuestion', question);
+
+          window.openPaymentForm(
+            tariff.name,
+            tariff.amount,
+            tariff.type
+          );
+        };
+
+        tariffsBox.appendChild(btn);
+      });
+    }
+
+    if (panel) {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    if (paidInput) paidInput.focus();
+
+    return;
   }
 
-  if (tariffsBox) {
-    const tariffs = [
-      { name: 'Расклад на 3 карты — 99 ₽', amount: 99, type: 'ai_3' },
-      { name: 'Глубокий расклад на 5 карт — 199 ₽', amount: 199, type: 'ai_5' },
-      { name: 'Расширенный расклад на 7 карт — 299 ₽', amount: 299, type: 'ai_7' }
-    ];
-
-    tariffsBox.innerHTML = '';
-
-    tariffs.forEach(tariff => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn';
-      btn.textContent = tariff.name;
-      btn.style.width = '100%';
-
-      btn.onclick = () => {
-        const question = paidInput ? paidInput.value.trim() : '';
-
-        if (!question) {
-          showMessage(aiMessage, 'Напиши свой вопрос перед выбором расклада.', true);
-          if (paidInput) paidInput.focus();
-          return;
-        }
-
-        localStorage.setItem('pendingDeeperQuestion', question);
-
-        window.openPaymentForm(
-          tariff.name,
-          tariff.amount,
-          tariff.type
-        );
-      };
-
-      tariffsBox.appendChild(btn);
-    });
-  }
-
-  if (panel) {
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  if (paidInput) paidInput.focus();
-
-  return;
-}
   // Если бесплатный вопрос ещё не использован
   if (topic === 'У меня свой вопрос') {
-  openCustomQuestionForm();
-  return;
-}
+    openCustomQuestionForm();
+    return;
+  }
+
   if (window.topicRequestInProgress) return;
 
   window.topicRequestInProgress = true;
@@ -2667,13 +2717,14 @@ async function selectDailyTopic(button) {
     });
   }
 }
+
 /* ============================================================
    4. ИИ-РАСКЛАД И ЛИМИТЫ
    ============================================================ */
 const aiForm = document.getElementById('ai-form');
 const aiSubmit = document.getElementById('ai-submit');
-const aiMessage = document.getElementById('ai-message');
-const aiAnswer = document.getElementById('ai-answer');
+const aiMessage = document.getElementById('new-tarot-message');
+const aiAnswer = document.getElementById('new-tarot-result');
 const readingsList = document.getElementById('readings-list');
 
 function getFreeQuestionsCount() {
@@ -2975,9 +3026,11 @@ aiAnswer.innerHTML = `
 saveReading(question, answer, data.cards || [], data.spreadType || '');
      if (!isPaidContinuation) incrementFreeQuestionsCount();
     if (getFreeQuestionsCount() < 1) showMessage(aiMessage, '');
-  } catch (err) {
+   } catch (err) {
     console.error(err);
     showMessage(aiMessage, 'Ошибка: ' + err.message, true);
+  } finally {
+    if (aiSubmit) aiSubmit.disabled = false;
   }
 }
 
