@@ -3383,6 +3383,20 @@ if (deeperQuestion) {
 
         const oldBtn = document.getElementById('check-again-btn');
         if (oldBtn) oldBtn.remove();
+         // Скрываем предложения нового и повторного расклада
+const topicsBlock = document.getElementById('new-tarot-topics');
+if (topicsBlock) topicsBlock.style.display = 'none';
+
+const customBlock = document.getElementById('new-custom-question');
+if (customBlock) customBlock.style.display = 'none';
+
+const continuationBlock = document.getElementById('paid-continuation-panel');
+if (continuationBlock) continuationBlock.style.display = 'none';
+
+const introTexts = document.querySelectorAll(
+  '#new-tarot-interface > p'
+);
+introTexts.forEach(el => el.style.display = 'none');
         showMessage(aiMessage, 'Твой расклад готов ✧');
          showReviewForm();
         return;
