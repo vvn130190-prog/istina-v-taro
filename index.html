@@ -2873,8 +2873,10 @@ style="width:100%;border-radius:7px;border:1px solid #B99A5B;box-shadow:0 2px 6p
           </span>
         </div>
 
-<div class="a" style="display:none;color:#39343A;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">          ${formatTarotText(item.answer)}
-        </div>
+<div class="a" style="display:none;color:#39343A;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">
+  ${cardsHtml}
+  ${formatTarotText(item.answer)}
+</div>
       </div>
     `;
   }).join('');
