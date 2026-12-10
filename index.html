@@ -1144,6 +1144,28 @@ color: #29252A !important;
       ✎ &nbsp; У меня свой вопрос
     </button>
 
+<div id="paid-continuation-panel" style="display:none; margin:24px 0;">
+
+  <p class="eyebrow">✧ ПРОДОЛЖЕНИЕ ТВОЕЙ ИСТОРИИ</p>
+
+  <p style="font-size:18px; font-weight:600; text-align:center;">
+    Хочешь разобраться глубже?
+  </p>
+
+  <p style="font-size:14px; color:var(--muted); text-align:center;">
+    Уточни свой вопрос и выбери глубину расклада.
+  </p>
+
+  <textarea
+    id="paid-question"
+    maxlength="1000"
+    placeholder="Напиши свой вопрос..."
+    style="width:100%; min-height:110px; padding:15px; border:1px solid var(--gold); border-radius:12px; font:inherit;"
+  ></textarea>
+
+  <div id="paid-tariffs" style="display:grid; gap:10px; margin-top:15px;"></div>
+
+</div>
   </div>
 <div class="my-readings" id="my-readings" style="margin-top:30px;">
   <details style="
@@ -1840,6 +1862,10 @@ color: #29252A !important;
 }
 
 #ai-tarot .ai-card {
+  display: block;
+}
+
+#ai-tarot #ai-form {
   display: none;
 }
 
@@ -2546,70 +2572,73 @@ async function selectDailyTopic(button) {
   const topic = button.dataset.topic;
   window.selectedDailyTopic = topic;
 
-  
-if (getFreeQuestionsCount() >= 1) {
-  const qInput = document.getElementById('question');
-  const section = document.getElementById('ai-tarot');
-  const form = document.getElementById('ai-form');
-  const card = document.querySelector('#ai-tarot .ai-card');
+  // Если бесплатный вопрос уже использован
+  if (getFreeQuestionsCount() >= 1) {
+   if (getFreeQuestionsCount() >= 1) {
+  const panel = document.getElementById('paid-continuation-panel');
+  const paidInput = document.getElementById('paid-question');
+  const tariffsBox = document.getElementById('paid-tariffs');
 
-  // Открываем существующую форму
-if (card) {
-  card.classList.add('show-paid-form');
-  card.style.setProperty('display', 'block', 'important');
-}
+  if (panel) panel.style.display = 'block';
 
-if (form) {
-  form.classList.add('show-paid-form');
-  form.style.setProperty('display', 'block', 'important');
-}
-
-  // Меняем заголовок формы
-  if (form) {
-    const heading = form.querySelector('p.eyebrow');
-    const description = form.querySelector('p:not(.eyebrow)');
-
-    if (heading) heading.textContent = '✧ Продолжение твоей истории';
-    if (description) {
-      description.textContent = 'Уточни свой вопрос и выбери глубину расклада.';
-    }
+  if (paidInput) {
+    paidInput.value = topic === 'У меня свой вопрос' ? '' : topic;
+    paidInput.placeholder = topic === 'У меня свой вопрос'
+      ? 'Напиши свой вопрос...'
+      : 'Можешь уточнить свой вопрос...';
   }
 
-  if (qInput) {
-    qInput.value = topic === 'У меня свой вопрос' ? '' : topic;
-    qInput.placeholder = 'Введите свой вопрос...';
+  if (tariffsBox) {
+    const tariffs = [
+      { name: 'Расклад на 3 карты — 99 ₽', amount: 99, type: 'ai_3' },
+      { name: 'Глубокий расклад на 5 карт — 199 ₽', amount: 199, type: 'ai_5' },
+      { name: 'Расширенный расклад на 7 карт — 299 ₽', amount: 299, type: 'ai_7' }
+    ];
+
+    tariffsBox.innerHTML = '';
+
+    tariffs.forEach(tariff => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.textContent = tariff.name;
+      btn.style.width = '100%';
+
+      btn.onclick = () => {
+        const question = paidInput ? paidInput.value.trim() : '';
+
+        if (!question) {
+          showMessage(aiMessage, 'Напиши свой вопрос перед выбором расклада.', true);
+          if (paidInput) paidInput.focus();
+          return;
+        }
+
+        localStorage.setItem('pendingDeeperQuestion', question);
+
+        window.openPaymentForm(
+          tariff.name,
+          tariff.amount,
+          tariff.type
+        );
+      };
+
+      tariffsBox.appendChild(btn);
+    });
   }
 
-  updateFormState();
-
-  if (section) {
-    section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (panel) {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  if (qInput) qInput.focus();
+  if (paidInput) paidInput.focus();
 
   return;
 }
-
-
+  // Если бесплатный вопрос ещё не использован
   if (topic === 'У меня свой вопрос') {
-    const qInput = document.getElementById('question');
-    const section = document.getElementById('ai-tarot');
-
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    if (qInput) {
-      qInput.value = '';
-      qInput.placeholder = 'Напиши свой вопрос...';
-      qInput.focus();
-    }
-
-    showMessage(aiMessage, 'Напиши свой вопрос в поле ниже ✧');
-    return;
-  }
-
+  openCustomQuestionForm();
+  return;
+}
   if (window.topicRequestInProgress) return;
 
   window.topicRequestInProgress = true;
@@ -2642,7 +2671,6 @@ function getFreeQuestionsCount() {
 }
 function setFreeQuestionsCount(n) {
   localStorage.setItem('freeQuestionsCount', String(n));
-  updateFormState();
 }
 function incrementFreeQuestionsCount() {
   setFreeQuestionsCount(getFreeQuestionsCount() + 1);
@@ -2914,55 +2942,6 @@ const freeCardsHtml = `
     localStorage.setItem('aiHistory', JSON.stringify(history));
 
     if (aiAnswer) {
-      let buttonsHtml = '';
-      const hasFreeLeft = getFreeQuestionsCount() < 1;
-
-if (hasFreeLeft) {
-  buttonsHtml = `
-    <div style="margin-top:20px;padding:18px;background:#F8F6F0;border:1px solid var(--gold);border-radius:12px;text-align:left;">
-      <p style="font-size:18px;font-weight:600;color:var(--text);margin:0 0 8px;text-align:center;">
-        ✧ Хочешь разобраться свою ситуацию глубже?
-      </p>
-      <p style="font-size:14px;color:var(--muted);margin:0 0 16px;text-align:center;line-height:1.5;">
-        Выбери глубину расклада — от краткого ответа до подробного авторского анализа твоей ситуации.
-      </p>
-
- 
-      <button type="button" class="btn"
-        data-question="${escapeHtml(question)}"
-        onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Расклад на 3 карты — 99 ₽',99,'ai_3')"
-        style="width:100%;margin-bottom:10px;">
-        3 карты — 99 ₽
-        <span style="display:block;font-size:12px;font-weight:normal;">
-          Краткий разбор: суть ситуации, главное обстоятельство и совет карт
-        </span>
-      </button>
-
-      <button type="button" class="btn"
-        data-question="${escapeHtml(question)}"
-        onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Глубокий расклад на 5 карт — 199 ₽',199,'ai_5')"
-        style="width:100%;margin-bottom:10px;border:2px solid var(--gold);">
-        5 карт — 199 ₽ ✧
-        <span style="display:block;font-size:12px;font-weight:normal;">
-          Глубокий разбор: причины, скрытые нюансы, чувства и возможные направления развития
-        </span>
-      </button>
-
-      <button type="button" class="btn"
-        data-question="${escapeHtml(question)}"
-        onclick="localStorage.setItem('pendingDeeperQuestion',this.dataset.question);window.openPaymentForm('Полный расклад на 7 карт — 299 ₽',299,'ai_7')"
-        style="width:100%;">
-        7 карт — 299 ₽
-        <span style="display:block;font-size:12px;font-weight:normal;">
-          Полная картина ситуации: взаимосвязи карт, важные обстоятельства и возможные пути развития
-        </span>
-      </button>
-
-    </div>
-  `;
-}
-
-     
 aiAnswer.innerHTML = `
         ${freeCardsHtml ? `
           <div style="margin:20px 0;">
@@ -2995,14 +2974,22 @@ saveReading(question, answer, data.cards || [], data.spreadType || '');
 if (aiForm) {
   aiForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (getFreeQuestionsCount() >= 1) { updateFormState(); return; }
+
+    if (getFreeQuestionsCount() >= 1) {
+      return;
+    }
+
     const question = document.getElementById('question').value.trim();
+
+    if (!question) {
+      showMessage(aiMessage, 'Напиши, пожалуйста, свой вопрос.', true);
+      return;
+    }
+
     document.getElementById('question').value = '';
-    if (!question) { showMessage(aiMessage, 'Напиши, пожалуйста, свой вопрос.', true); return; }
     await requestTarot(question, false);
   });
 }
-
 /* ============================================================
    5. ГОЛОСОВОЙ ВВОД
    ============================================================ */
