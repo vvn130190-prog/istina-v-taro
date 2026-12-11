@@ -3036,12 +3036,13 @@ aiAnswer.innerHTML = `
 
       aiAnswer.classList.add('visible');
     }
-
+if (!isPaidContinuation && aiAnswer) {
+  showReviewForm();
+}
 saveReading(question, answer, data.cards || [], data.spreadType || '');
 
 if (!isPaidContinuation) {
   incrementFreeQuestionsCount();
-  showReviewForm();
 }
 
 if (getFreeQuestionsCount() < 1) {
