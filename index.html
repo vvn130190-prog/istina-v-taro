@@ -2935,8 +2935,7 @@ function loadReadings() {
     return;
   }
 
-  readingsList.innerHTML = list.slice().reverse().map(item => {
-
+readingsList.innerHTML = list.slice().reverse().map((item, index) => {
     const cardsHtml = Array.isArray(item.cards) && item.cards.length
       ? `
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:15px 0;align-items:start;">
@@ -2999,8 +2998,8 @@ function loadReadings() {
           </span>
         </div>
 
-        <div class="a" style="display:none;color:#39343A;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">
-          ${cardsHtml}
+<div class="a" style="display:${index === 0 ? 'block' : 'none'};color:#39343A;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">
+${cardsHtml}
           ${formatTarotText(item.answer)}
         </div>
       </div>
