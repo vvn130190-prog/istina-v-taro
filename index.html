@@ -114,6 +114,21 @@ background:
   url('./tarot-02.webp') center top / contain no-repeat;
 
 }
+      .photo-sticky-bg-2 {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  margin-bottom: -100vh;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      rgba(255,254,248,.48),
+      rgba(255,254,248,.62)
+    ),
+    url('./tarot-07.webp') center top / contain no-repeat;
+}
       .photo-panel {
   position: relative;
   z-index: 1;
@@ -124,6 +139,12 @@ background:
   position: relative;
   z-index: 1;
 }
+.photo-scroll-zone-2 > section,
+.photo-scroll-zone-2 > .photo-panel {
+  position: relative;
+  z-index: 1;
+}
+      
 .hero p{max-width:570px;margin:0 auto 30px;color:#39343A}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
 .daily-card{
   max-width:560px;
@@ -706,7 +727,7 @@ footer a:hover{color:var(--gold)}
       rgba(255,254,248,.65),
       rgba(255,254,248,.75)
     ),
-    url('./tarot-07.webp');
+    url('./tarot-04.webp');
   background-size: contain;
   background-position: center top;
   background-repeat: no-repeat;
@@ -915,8 +936,11 @@ backdrop-filter:blur(1px);
    </div>
 </div>
 
-   
-<section class="section" id="daily">
+   <div class="photo-scroll-zone photo-scroll-zone-2">
+  <div class="photo-sticky-bg photo-sticky-bg-2"></div>
+
+  <div class="photo-panel">
+    <section class="section" id="daily">
   <div class="container">
 
      <div style="
@@ -1313,6 +1337,9 @@ margin:0 auto 22px;
     </div>
     </div>
 </section>
+</div>
+
+         </div>
 </div>
    <div class="photo-panel photo-panel-3">
 
