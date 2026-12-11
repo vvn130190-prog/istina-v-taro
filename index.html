@@ -2684,18 +2684,31 @@ const aiAnswer = document.getElementById('new-tarot-result');
 const readingsList = document.getElementById('readings-list');
 
 function getCurrentFridayKey() {
-  const now = new Date();
-  const day = now.getDay();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Moscow',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
 
-  // Находим последнюю пятницу
-  const daysSinceFriday = (day - 5 + 7) % 7;
-  const friday = new Date(now);
-  friday.setDate(now.getDate() - daysSinceFriday);
+  const values = {};
+  parts.forEach(part => {
+    values[part.type] = part.value;
+  });
+
+  const date = new Date(Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day)
+  ));
+
+  const daysSinceFriday = (date.getUTCDay() - 5 + 7) % 7;
+  date.setUTCDate(date.getUTCDate() - daysSinceFriday);
 
   return [
-    friday.getFullYear(),
-    String(friday.getMonth() + 1).padStart(2, '0'),
-    String(friday.getDate()).padStart(2, '0')
+    date.getUTCFullYear(),
+    String(date.getUTCMonth() + 1).padStart(2, '0'),
+    String(date.getUTCDate()).padStart(2, '0')
   ].join('-');
 }
 
