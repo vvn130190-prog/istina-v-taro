@@ -9,6 +9,34 @@ const redis = new Redis({
 
 const YANDEX_API_KEY = process.env.YANDEX_API_KEY;
 const YANDEX_FOLDER_ID = process.env.YANDEX_FOLDER_ID;
+function getCurrentFridayKeyMoscow() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Moscow',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+
+  const values = {};
+  parts.forEach(part => {
+    values[part.type] = part.value;
+  });
+
+  const date = new Date(Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day)
+  ));
+
+  const daysSinceFriday = (date.getUTCDay() - 5 + 7) % 7;
+  date.setUTCDate(date.getUTCDate() - daysSinceFriday);
+
+  return [
+    date.getUTCFullYear(),
+    String(date.getUTCMonth() + 1).padStart(2, '0'),
+    String(date.getUTCDate()).padStart(2, '0')
+  ].join('-');
+}
 
 // Полная колода из 78 карт
 const DECK = [
@@ -120,8 +148,8 @@ export default async function handler(req, res) {
           : req.socket.remoteAddress || 'unknown'
       );
 
-      const freeKey = `free_trial:${ip}`;
-
+const fridayKey = getCurrentFridayKeyMoscow();
+const freeKey = `free_trial:${ip}:${fridayKey}`;
       const hasUsedFree = await redis.get(freeKey);
 
       if (hasUsedFree) {
@@ -131,7 +159,7 @@ export default async function handler(req, res) {
       }
 
       // Не допускаем одновременную генерацию нескольких бесплатных ответов
-      lockKey = `free_trial_lock:${ip}`;
+lockKey = `free_trial_lock:${ip}:${fridayKey}`;
       lockToken = randomUUID();
 
       const lock = await redis.set(
@@ -270,11 +298,11 @@ ${question}
           : req.socket.remoteAddress || 'unknown'
       );
 
-      await redis.set(
-        `free_trial:${ip}`,
-        'true',
-        { ex: 2592000 }
-      );
+     await redis.set(
+  `free_trial:${ip}:${getCurrentFridayKeyMoscow()}`,
+  'true',
+  { ex: 691200 }
+);
     }
 
     return res.status(200).json({
