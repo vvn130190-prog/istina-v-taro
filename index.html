@@ -3039,12 +3039,77 @@ if (!isPaidContinuation) {
 if (getFreeQuestionsCount() < 1) {
   showMessage(aiMessage, '');
 }
-   } catch (err) {
-    console.error(err);
+   
+} catch (err) {
+  console.error(err);
+
+  if (err.message === 'Вы уже использовали бесплатный вопрос.') {
+
+    if (getFreeQuestionsCount() < 1) {
+      incrementFreeQuestionsCount();
+    }
+
+    const panel = document.getElementById('paid-continuation-panel');
+    const paidInput = document.getElementById('paid-question');
+    const tariffsBox = document.getElementById('paid-tariffs');
+
+    if (paidInput) {
+      paidInput.value = question;
+      paidInput.placeholder = 'Можешь уточнить свой вопрос...';
+    }
+
+    if (tariffsBox) {
+      const tariffs = [
+        { name: 'Расклад на 3 карты — 99 ₽', amount: 99, type: 'ai_3' },
+        { name: 'Глубокий расклад на 5 карт — 199 ₽', amount: 199, type: 'ai_5' },
+        { name: 'Расширенный расклад на 7 карт — 299 ₽', amount: 299, type: 'ai_7' }
+      ];
+
+      tariffsBox.innerHTML = '';
+
+      tariffs.forEach(tariff => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.textContent = tariff.name;
+        btn.style.width = '100%';
+
+        btn.onclick = () => {
+          const selectedQuestion = paidInput ? paidInput.value.trim() : '';
+
+          if (!selectedQuestion) {
+            showMessage(aiMessage, 'Напиши свой вопрос перед выбором расклада.', true);
+            return;
+          }
+
+          localStorage.setItem('pendingDeeperQuestion', selectedQuestion);
+
+          window.openPaymentForm(
+            tariff.name,
+            tariff.amount,
+            tariff.type
+          );
+        };
+
+        tariffsBox.appendChild(btn);
+      });
+    }
+
+    if (panel) {
+      panel.style.display = 'block';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    showMessage(aiMessage, 'Выбери глубину расклада ✧');
+
+  } else {
     showMessage(aiMessage, 'Ошибка: ' + err.message, true);
-  } finally {
-    if (aiSubmit) aiSubmit.disabled = false;
   }
+
+} finally {
+  if (aiSubmit) aiSubmit.disabled = false;
+}
+
 }
 
 if (aiForm) {
