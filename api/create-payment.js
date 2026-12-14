@@ -9,18 +9,19 @@ const redis = new Redis({
 
 const SPREAD_PRICES = {
   single: 99,
-      ai_3: 99,
+  ai_3: 99,
   ai_5: 199,
   ai_7: 299,
   love_year: 99,
   custom_question: 99,
   deeper: 299,
-  relationship_8: 499,
-  year_2027: 499,
-  compatibility: 499,
+  relationship_8: 299,
+  year_2027: 399,
+  leave_2026: 299,
+  compatibility: 199,
   my_path_pack: 399,
   choices_pack: 399,
-  life_navigator: 599,
+  life_navigator: 349,
   life_code: 199,
 };
 
