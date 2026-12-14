@@ -2258,16 +2258,18 @@ function selectTopic(questionText, amount, spreadType = 'single') {
 }
 
 
-   function openCustomQuestionForm() {
-  const form = document.getElementById('new-custom-question');
-  const input = document.getElementById('new-custom-question-input');
+  function openCustomQuestionForm() {
+  const panel = document.getElementById('paid-continuation-panel');
+  const input = document.getElementById('paid-question');
 
-  if (form) {
-    form.style.display = 'block';
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (panel) {
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  if (input) input.focus();
+  if (input) {
+    setTimeout(() => input.focus(), 400);
+  }
 }
 
 function submitCustomQuestion() {
