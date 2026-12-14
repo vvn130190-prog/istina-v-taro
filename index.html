@@ -1807,205 +1807,512 @@ margin:0 auto 22px;
 <div class="sticky-cta"><a class="btn" href="#" onclick="openTopicsMenu(); return false;">Выбрать расклад ✧</a></div>
 
 <!-- ВЫЕЗЖАЮЩЕЕ МЕНЮ С ТЕМАМИ -->
-<div id="topics-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:999; backdrop-filter:blur(3px);" onclick="closeTopicsMenu()"></div>
 
+<style>
+  .tarot-menu-section {
+    margin-bottom: 27px;
+  }
 
-<div id="topics-drawer" style="position:fixed; top:0; right:-100%; width:100%; max-width:400px; height:100%; background:var(--bg); z-index:1000; box-shadow:-10px 0 30px rgba(0,0,0,0.1); transition:right 0.3s ease-in-out; overflow-y:auto; padding:20px; box-sizing:border-box; -webkit-overflow-scrolling:touch;">
+  .tarot-menu-heading {
+    font-family: Georgia, serif;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--text);
+    margin: 0 0 13px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+  }
 
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--line); padding-bottom:15px;">
-    <h3 style="margin:0; font-family:Georgia,serif; color:var(--text);">Выбери тему</h3>
-    <span onclick="closeTopicsMenu()" style="cursor:pointer; font-size:28px; color:var(--muted); line-height:1;">&times;</span>
+  .tarot-menu-heading::before {
+    content: "✧ ";
+    color: var(--gold);
+    display: inline-block;
+    animation: tarotStarGlow 2.8s ease-in-out infinite;
+  }
+
+  @keyframes tarotStarGlow {
+    0%, 100% { opacity: .55; text-shadow: 0 0 2px var(--gold); }
+    50% { opacity: 1; text-shadow: 0 0 9px var(--gold); }
+  }
+
+  .tarot-menu-subheading {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    color: var(--gold);
+    margin: 17px 0 10px;
+  }
+
+  .tarot-menu-question {
+    margin: 0 0 10px;
+    border: 1px solid rgba(185,154,91,.32);
+    border-radius: 10px;
+    background: rgba(255,254,248,.72);
+    overflow: hidden;
+  }
+
+  .tarot-menu-question summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 15px 14px;
+    color: var(--text);
+    font-family: Georgia, serif;
+    font-size: 15px;
+    line-height: 1.45;
+    position: relative;
+    padding-right: 36px;
+  }
+
+  .tarot-menu-question summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tarot-menu-question summary::after {
+    content: "+";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-family: Arial, sans-serif;
+    font-size: 21px;
+  }
+
+  .tarot-menu-question[open] summary::after {
+    content: "−";
+  }
+
+  .tarot-menu-description {
+    padding: 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .tarot-menu-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 14px 15px;
+  }
+
+  .tarot-menu-price {
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tarot-menu-button {
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    background: var(--gold);
+    color: #fff;
+    padding: 10px 15px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .tarot-menu-button:active {
+    opacity: .8;
+  }
+
+  .tarot-menu-year {
+    background: linear-gradient(145deg,#FFFDF8,#F4EDE4);
+    border-color: var(--gold);
+  }
+
+  .tarot-menu-year .tarot-menu-button {
+    background: transparent;
+    color: var(--gold);
+  }
+
+  .tarot-menu-note {
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .tarot-menu-old-price {
+    color: var(--muted);
+    text-decoration: line-through;
+    font-size: 13px;
+    margin-left: 8px;
+  }
+</style>
+
+<div id="topics-overlay"
+  style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:999;backdrop-filter:blur(3px);"
+  onclick="closeTopicsMenu()">
+</div>
+
+<div id="topics-drawer"
+  style="position:fixed;top:0;right:-100%;width:100%;max-width:400px;height:100%;background:var(--bg);z-index:1000;box-shadow:-10px 0 30px rgba(0,0,0,.1);transition:right .3s ease-in-out;overflow-y:auto;padding:20px;box-sizing:border-box;-webkit-overflow-scrolling:touch;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:23px;border-bottom:1px solid var(--line);padding-bottom:15px;">
+    <h3 style="margin:0;font-family:Georgia,serif;color:var(--text);font-size:21px;">Выбери тему</h3>
+    <span onclick="closeTopicsMenu()" style="cursor:pointer;font-size:28px;color:var(--muted);line-height:1;">&times;</span>
   </div>
 
   <!-- 1. 2026 ГОД -->
-  <div style="margin-bottom:25px;">
-    <div class="eyebrow" style="margin-bottom:10px;">2026 год</div>
 
-    <div class="topic-card" onclick="selectTopic('Что мне нужно оставить в 2026 году? Какие ситуации и переживания пора отпустить? Какие привычки и установки больше не помогают? Что важно завершить, чтобы освободить место новому?',299,'leave_2026')">
-      <h4>✧ Что мне нужно оставить в 2026 году?</h4>
-      <p>Какие ситуации и переживания пора отпустить. Какие привычки и установки больше не помогают. Что важно завершить, чтобы освободить место новому.</p>
-      <span class="price-tag">299 ₽</span>
-    </div>
+  <div class="tarot-menu-section">
+    <h3 class="tarot-menu-heading">2026 год</h3>
+
+    <details class="tarot-menu-question tarot-menu-year">
+      <summary>Что мне нужно оставить в 2026 году?</summary>
+      <p class="tarot-menu-description">
+        Какие ситуации и переживания пора отпустить? Какие привычки и установки больше не помогают? Что важно завершить, чтобы освободить место новому?
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">299 ₽</span>
+        <button type="button" class="tarot-menu-button"
+          onclick="selectTopic('Что мне нужно оставить в 2026 году? Какие ситуации и переживания пора отпустить? Какие привычки и установки больше не помогают? Что важно завершить, чтобы освободить место новому?',299,'leave_2026')">
+          Выбрать расклад
+        </button>
+      </div>
+    </details>
   </div>
 
   <!-- 2. 2027 ГОД -->
-  <div style="margin-bottom:25px;">
-    <div class="eyebrow" style="margin-bottom:10px;">2027 год</div>
 
-    <div class="topic-card featured-option" onclick="selectTopic('Каким будет 2027? Подробный персональный прогноз: любовь, деньги, работа, самореализация и главные уроки года.',399,'year_2027')" style="background:linear-gradient(145deg,#FFFDF8,#F4EDE4);border-color:var(--gold);">
+  <div class="tarot-menu-section">
+    <h3 class="tarot-menu-heading">2027 год</h3>
 
-      <div style="font-size:11px;letter-spacing:1.5px;color:var(--gold);margin-bottom:10px;">✧ ЦЕНА ЗАПУСКА</div>
-      <h4>Каким будет твой 2027 год?</h4>
-      <p>7 карт. 7 сфер жизни. Подробный персональный прогноз на весь год.</p>
-
-      <div style="display:flex;align-items:baseline;gap:10px;margin-top:12px;">
+    <details class="tarot-menu-question tarot-menu-year">
+      <summary>
+        <div class="tarot-menu-note">✧ ЦЕНА ЗАПУСКА</div>
+        Каким будет твой 2027 год?
+      </summary>
+      <p class="tarot-menu-description">
+        Большой персональный прогноз на 7 сфер жизни. Любовь, деньги, работа, самореализация, главные уроки и возможности нового года.
+      </p>
+      <div style="padding:0 14px 5px;">
         <span style="font-size:25px;color:var(--gold);font-weight:600;">399 ₽</span>
-        <span style="color:var(--muted);text-decoration:line-through;">699 ₽</span>
+        <span class="tarot-menu-old-price">699 ₽</span>
+        <p style="font-size:12px;color:var(--gold);margin:5px 0 0;">Экономия 300 ₽</p>
       </div>
-      <p style="font-size:12px;color:var(--gold);margin-top:5px;">Экономия 300 ₽</p>
-    </div>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">7 карт · 7 сфер</span>
+        <button type="button" class="tarot-menu-button"
+          onclick="selectTopic('Каким будет твой 2027 год? Подробный персональный прогноз: любовь, деньги, работа, самореализация и главные уроки года.',399,'year_2027')">
+          Выбрать расклад
+        </button>
+      </div>
+    </details>
   </div>
 
   <!-- 3. ДЕНЬГИ И РЕАЛИЗАЦИЯ -->
-  <div style="margin-bottom:25px;">
-    <div class="eyebrow" style="margin-bottom:10px;">Деньги и реализация</div>
 
-    <div class="options-heading">Выбери один вопрос · 99 ₽</div>
+  <div class="tarot-menu-section">
+    <h3 class="tarot-menu-heading">Деньги и реализация</h3>
 
-    <div class="topic-card" onclick="selectTopic('Какой выбор будет для меня правильным?',99)">
-      <h4>Какой выбор будет для меня правильным?</h4>
-      <p>Посмотри на возможные пути, скрытые обстоятельства и последствия каждого решения. Карты помогут понять, какой вариант ближе твоим истинным желаниям.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
+    <h4 class="tarot-menu-subheading">Деньги и финансовое положение</h4>
 
-    <div class="topic-card" onclick="selectTopic('Стоит ли менять работу или начинать новое дело?',99)">
-      <h4>Стоит ли менять работу или начинать новое дело?</h4>
-      <p>Узнай, какие перспективы открываются перед тобой, что может удерживать на прежнем месте и к чему приведёт новый профессиональный путь.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="selectTopic('Что принесут мне предстоящие перемены?',99)">
-      <h4>Что принесут мне предстоящие перемены?</h4>
-      <p>Посмотри, какие новые возможности могут появиться, что останется в прошлом и как лучше подготовиться к предстоящему этапу жизни.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="selectTopic('Что произойдёт, если я оставлю всё как есть?',99)">
-      <h4>Что произойдёт, если я оставлю всё как есть?</h4>
-      <p>Разберись, к чему может привести нынешний ход событий, что изменится само собой и какие возможности могут остаться незамеченными.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="selectTopic('Как лучше поступить в моей ситуации?',99)">
-      <h4>Как лучше поступить в моей ситуации?</h4>
-      <p>Посмотри на ситуацию с другой стороны, разберись в её скрытых причинах и получи подсказку, которая поможет принять взвешенное решение.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="openCustomQuestionForm()">
-      <h4>Свой вопрос</h4>
-      <p>Опиши ситуацию и задай свой вопрос.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="options-group pack-group">
-      <div class="topic-card featured-option" onclick="selectPack('Все 5 вопросов — Выбор и перемены',[
-        'Какой выбор будет для меня правильным?',
-        'Стоит ли менять работу или начинать новое дело?',
-        'Что принесут мне предстоящие перемены?',
-        'Что произойдёт, если я оставлю всё как есть?',
-        'Как лучше поступить в моей ситуации?'
-      ],'choices_pack')">
-        <h4>Весь раздел «Выбор и перемены»</h4>
-        <p>Пять раскладов, которые помогут разобраться в сложной ситуации, увидеть возможные пути, оценить перспективы и понять, в каком направлении двигаться дальше.</p>
-        <span class="price-tag">399 ₽</span>
+    <details class="tarot-menu-question">
+      <summary>Что сейчас мешает мне улучшить своё финансовое положение?</summary>
+      <p class="tarot-menu-description">
+        Посмотри, какие обстоятельства, привычки или внутренние установки могут мешать финансовому росту и на что стоит обратить внимание.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Что сейчас мешает мне улучшить своё финансовое положение?',99)">Выбрать расклад</button>
       </div>
-    </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Какие возможности для увеличения дохода я не замечаю?</summary>
+      <p class="tarot-menu-description">
+        Расклад поможет увидеть перспективные направления, новые варианты заработка и возможности, которым ты, возможно, пока не уделяешь внимания.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какие возможности для увеличения дохода я не замечаю?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>На что мне стоит обратить внимание, чтобы обрести большую финансовую стабильность?</summary>
+      <p class="tarot-menu-description">
+        Посмотри, какие решения и действия могут помочь укрепить материальное положение и создать более устойчивую основу.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('На что мне стоит обратить внимание, чтобы обрести большую финансовую стабильность?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Какой шаг может стать для меня началом нового финансового этапа?</summary>
+      <p class="tarot-menu-description">
+        Карты помогут рассмотреть, с чего можно начать изменения, какие ресурсы уже есть и в каком направлении стоит двигаться.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какой шаг может стать для меня началом нового финансового этапа?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <h4 class="tarot-menu-subheading">Реализация и карьера</h4>
+
+    <details class="tarot-menu-question">
+      <summary>В чём мой главный потенциал и как я могу его реализовать?</summary>
+      <p class="tarot-menu-description">
+        Расклад поможет увидеть твои сильные стороны, способности и направления, в которых ты можешь раскрыть себя полнее.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('В чём мой главный потенциал и как я могу его реализовать?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Что мешает мне выйти на новый профессиональный уровень?</summary>
+      <p class="tarot-menu-description">
+        Посмотри, какие обстоятельства, сомнения или привычные сценарии могут сдерживать профессиональный рост и что поможет сдвинуться с места.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Что мешает мне выйти на новый профессиональный уровень?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Какие возможности для роста я сейчас не замечаю?</summary>
+      <p class="tarot-menu-description">
+        Расклад поможет обратить внимание на новые предложения, перспективы и направления, которые могут открыть перед тобой новые возможности.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какие возможности для роста я сейчас не замечаю?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Какой следующий шаг приблизит меня к желаемой работе и самореализации?</summary>
+      <p class="tarot-menu-description">
+        Посмотри, на чём сосредоточиться сейчас, какие решения могут стать важными и как приблизиться к профессиональной жизни, которой ты хочешь.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какой следующий шаг приблизит меня к желаемой работе и самореализации?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Свой вопрос</summary>
+      <p class="tarot-menu-description">Опиши свою ситуацию и задай вопрос о деньгах, работе или профессиональном пути.</p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="openCustomQuestionForm()">Задать свой вопрос</button>
+      </div>
+    </details>
   </div>
 
   <!-- 4. МОЙ НОВЫЙ ЭТАП -->
-  <div style="margin-bottom:25px;">
-    <div class="eyebrow" style="margin-bottom:10px;">Мой новый этап</div>
 
-    <div class="options-heading">Выбери один вопрос · 99 ₽</div>
+  <div class="tarot-menu-section">
+    <h3 class="tarot-menu-heading">Мой новый этап</h3>
 
-    <div class="topic-card" onclick="selectTopic('Что мне нужно завершить что понять осознать в этом году?',99)">
-      <h4>Что мне нужно завершить, понять и осознать в этом году?</h4>
-      <p>Поможет разобраться, какие события и ситуации подходят к завершению, какие уроки важно усвоить и что пора оставить в прошлом, чтобы освободить место для нового.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="selectTopic('В чём мои сильные стороны и способности?',99)">
-      <h4>В чём мои сильные стороны и способности?</h4>
-      <p>Поможет увидеть твои природные таланты, внутренние ресурсы и качества, на которые ты можешь опираться. Подскажет, в чём твой потенциал и как раскрыть его полнее.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="selectTopic('Какие возможности открываются передо мной?',99)">
-      <h4>Какие возможности открываются передо мной?</h4>
-      <p>Поможет обратить внимание на новые направления, перспективы и шансы, которые могут появиться в твоей жизни, а также понять, как ими воспользоваться.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="selectTopic('Что мешает мне двигаться вперёд?',99)">
-      <h4>Что мешает мне двигаться вперёд?</h4>
-      <p>Поможет увидеть внутренние ограничения, страхи, привычные сценарии и внешние обстоятельства, которые могут сдерживать тебя, и понять, что поможет изменить ситуацию.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="selectTopic('В правильном ли направлении я иду?',99)">
-      <h4>В правильном ли направлении я иду?</h4>
-      <p>Поможет взглянуть на свой нынешний путь, оценить, насколько он соответствует твоим желаниям и внутренним ценностям, и понять, на что стоит обратить внимание дальше.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="topic-card" onclick="openCustomQuestionForm()">
-      <h4>Свой вопрос</h4>
-      <p>Опиши ситуацию и задай свой вопрос.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
-
-    <div class="options-group pack-group">
-      <div class="topic-card featured-option" onclick="selectPack('Все 5 вопросов — Мой путь',[
-        'Что мне нужно завершить что понять осознать в этом году?',
-        'В чём мои сильные стороны и способности?',
-        'Какие возможности открываются передо мной?',
-        'Что мешает мне двигаться вперёд?',
-        'В правильном ли направлении я иду?'
-      ],'my_path_pack')">
-        <h4>Весь раздел «Мой путь»</h4>
-        <p>Все 5 вопросов · Полный разбор</p>
-        <span class="price-tag">399 ₽</span>
+    <details class="tarot-menu-question">
+      <summary>Что мне нужно завершить, понять и осознать в этом году?</summary>
+      <p class="tarot-menu-description">
+        Поможет разобраться, какие события и ситуации подходят к завершению, какие уроки важно усвоить и что пора оставить в прошлом, чтобы освободить место для нового.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Что мне нужно завершить, понять и осознать в этом году?',99)">Выбрать расклад</button>
       </div>
-    </div>
+    </details>
 
-    <div class="options-group birth-options">
-      <div class="options-heading">Расклады по дате рождения</div>
-
-      <div class="topic-card" onclick="openBirthDateForm('life_navigator')">
-        <h4>Твой навигатор по жизни</h4>
-        <p>Авторский разбор трёх периодов жизни: до 18 лет, от 18 до 36 лет и с 36 лет и далее. Три ведущих Аркана, которые раскрывают твой жизненный путь.</p>
-        <span class="price-tag">349 ₽</span>
+    <details class="tarot-menu-question">
+      <summary>В чём мои сильные стороны и способности?</summary>
+      <p class="tarot-menu-description">
+        Поможет увидеть твои природные таланты, внутренние ресурсы и качества, на которые ты можешь опираться. Подскажет, в чём твой потенциал и как раскрыть его полнее.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('В чём мои сильные стороны и способности?',99)">Выбрать расклад</button>
       </div>
+    </details>
 
-      <div class="topic-card" onclick="openBirthDateForm('life_code')">
-        <h4>Твой жизненный код</h4>
-        <p>Один главный Аркан по полной дате рождения. Твои сильные стороны, ловушки и подсказки для жизни.</p>
-        <span class="price-tag">199 ₽</span>
+    <details class="tarot-menu-question">
+      <summary>Какие возможности открываются передо мной?</summary>
+      <p class="tarot-menu-description">
+        Поможет обратить внимание на новые направления, перспективы и шансы, которые могут появиться в твоей жизни, а также понять, как ими воспользоваться.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какие возможности открываются передо мной?',99)">Выбрать расклад</button>
       </div>
-    </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Что мешает мне двигаться вперёд?</summary>
+      <p class="tarot-menu-description">
+        Поможет увидеть внутренние ограничения, страхи, привычные сценарии и внешние обстоятельства, которые могут сдерживать тебя, и понять, что поможет изменить ситуацию.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Что мешает мне двигаться вперёд?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Свой вопрос</summary>
+      <p class="tarot-menu-description">Расскажи о своей ситуации и задай вопрос, который сейчас важен именно для тебя.</p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="openCustomQuestionForm()">Задать свой вопрос</button>
+      </div>
+    </details>
+
+    <h4 class="tarot-menu-subheading">Расклады по дате рождения</h4>
+
+    <details class="tarot-menu-question">
+      <summary>Твой навигатор по жизни</summary>
+      <p class="tarot-menu-description">
+        Авторский разбор трёх периодов жизни: до 18 лет, от 18 до 36 лет и с 36 лет и далее. Три ведущих Аркана, которые раскрывают твой жизненный путь.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">349 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="openBirthDateForm('life_navigator')">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Твой жизненный код</summary>
+      <p class="tarot-menu-description">
+        Один главный Аркан по полной дате рождения. Твои сильные стороны, ловушки и подсказки для жизни.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">199 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="openBirthDateForm('life_code')">Выбрать расклад</button>
+      </div>
+    </details>
   </div>
 
   <!-- 5. ЛЮБОВЬ И ОТНОШЕНИЯ -->
-  <div style="margin-bottom:25px;">
-    <div class="eyebrow" style="margin-bottom:10px;">Любовь и отношения</div>
 
-    <div class="topic-card" onclick="selectTopic('Как скоро я встречу свою любовь?',99,'love_year')">
-      <h4>Как скоро я встречу свою любовь?</h4>
-      <p>Что говорят карты о возможности новых отношений.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
+  <div class="tarot-menu-section">
+    <h3 class="tarot-menu-heading">Любовь и отношения</h3>
 
-    <div class="topic-card" onclick="selectTopic('Мысли, чувства и действия',299,'relationship_8')">
-      <h4>Мысли, чувства и действия</h4>
-      <p>Мысли, чувства и действия обоих партнёров и перспектива отношений.</p>
-      <span class="price-tag">299 ₽</span>
-    </div>
+    <h4 class="tarot-menu-subheading">Любовь</h4>
 
-    <div class="topic-card" onclick="openCompatibilityForm()">
-      <h4>Совместимость по датам рождения</h4>
-      <p>Авторский анализ особенностей и взаимодействия двух людей.</p>
-      <span class="price-tag">199 ₽</span>
-    </div>
+    <details class="tarot-menu-question">
+      <summary>Что мешает мне встретить человека, с которым получится построить отношения?</summary>
+      <p class="tarot-menu-description">
+        Посмотри, какие внутренние установки, прошлый опыт или обстоятельства могут влиять на твою личную жизнь и что поможет открыться новым чувствам.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Что мешает мне встретить человека, с которым получится построить отношения?',99)">Выбрать расклад</button>
+      </div>
+    </details>
 
-    <div class="topic-card" onclick="openCustomQuestionForm()">
-      <h4>Свой вопрос</h4>
-      <p>Расскажи о своей ситуации и задай волнующий вопрос.</p>
-      <span class="price-tag">99 ₽</span>
-    </div>
+    <details class="tarot-menu-question">
+      <summary>Какие перемены ждут меня в личной жизни?</summary>
+      <p class="tarot-menu-description">
+        Расклад поможет увидеть, какие тенденции складываются в личной жизни, к чему стоит быть готовой и какие возможности могут появиться.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какие перемены ждут меня в личной жизни?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Что мне важно понять о человеке, который появился в моей жизни?</summary>
+      <p class="tarot-menu-description">
+        Посмотри на особенности этого знакомства, возможные ожидания и то, на что стоит обратить внимание в общении с этим человеком.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Что мне важно понять о человеке, который появился в моей жизни?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Какой человек мне действительно подходит для серьёзных отношений?</summary>
+      <p class="tarot-menu-description">
+        Расклад поможет лучше понять свои потребности, ценности и качества партнёра, с которым можно построить близкие и гармоничные отношения.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какой человек мне действительно подходит для серьёзных отношений?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <h4 class="tarot-menu-subheading">Отношения</h4>
+
+    <details class="tarot-menu-question">
+      <summary>Что на самом деле происходит между нами сейчас?</summary>
+      <p class="tarot-menu-description">
+        Посмотри на динамику ваших отношений, невысказанные ожидания и обстоятельства, которые влияют на вашу связь в настоящий момент.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Что на самом деле происходит между нами сейчас?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Почему между нами возникло расстояние и что мешает стать ближе?</summary>
+      <p class="tarot-menu-description">
+        Расклад поможет разобраться в причинах отдаления, возможных недопониманиях и том, что сейчас влияет на близость между вами.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Почему между нами возникло расстояние и что мешает стать ближе?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Какие чувства и намерения у моего партнёра по отношению ко мне?</summary>
+      <p class="tarot-menu-description">
+        Посмотри, как могут проявляться чувства и намерения партнёра, чего он ожидает от отношений и на какие поступки стоит обратить внимание.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('Какие чувства и намерения у моего партнёра по отношению ко мне?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>К чему могут привести наши отношения, если всё останется как сейчас?</summary>
+      <p class="tarot-menu-description">
+        Расклад поможет рассмотреть возможное развитие нынешней ситуации, повторяющиеся сценарии и то, что может повлиять на дальнейшую историю пары.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="selectTopic('К чему могут привести наши отношения, если всё останется как сейчас?',99)">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Совместимость по датам рождения</summary>
+      <p class="tarot-menu-description">
+        Авторский анализ особенностей двух людей, их взаимодействия и возможных точек притяжения и различий.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">199 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="openCompatibilityForm()">Выбрать расклад</button>
+      </div>
+    </details>
+
+    <details class="tarot-menu-question">
+      <summary>Свой вопрос об отношениях</summary>
+      <p class="tarot-menu-description">
+        Опиши вашу историю и задай вопрос, который волнует тебя сейчас.
+      </p>
+      <div class="tarot-menu-action">
+        <span class="tarot-menu-price">99 ₽</span>
+        <button type="button" class="tarot-menu-button" onclick="openCustomQuestionForm()">Задать свой вопрос</button>
+      </div>
+    </details>
   </div>
-
-</div>
 
 </div>
 
