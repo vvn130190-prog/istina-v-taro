@@ -1369,20 +1369,6 @@ margin:0 auto 22px;
    
    <div class="photo-panel photo-panel-3">
 
-
-
-        <div id="new-custom-question" style="display:none;margin-top:18px;">
-          <textarea id="new-custom-question-input"
-            maxlength="1000"
-            placeholder="Напиши свой вопрос..."
-            style="width:100%;min-height:110px;padding:15px;border:1px solid var(--gold);border-radius:12px;font:inherit;"></textarea>
-
-          <button type="button" class="btn" id="new-custom-question-submit"
-  onclick="submitCustomQuestion()">
-  Получить расклад ✧
-</button>
-        </div>
-
         
       </div>
     </div>
@@ -2284,14 +2270,14 @@ function openCustomQuestionForm() {
       const tariffs = [
         {
           title: '✧ Увидеть ситуацию глубже',
-          description: 'Три карты помогут рассмотреть суть ситуации, её скрытые стороны и возможное направление развития.',
+          description: 'Три карты - помогут рассмотреть суть ситуации, её скрытые стороны и возможное направление развития.',
           amount: 99,
           type: 'ai_3',
           name: 'Расклад на 3 карты'
         },
         {
           title: '✧ Разобраться в причинах',
-          description: 'Пять карт помогут увидеть, что привело к ситуации, какие чувства и обстоятельства на неё влияют и что важно осознать.',
+          description: 'Пять карт - помогут увидеть, что привело к ситуации, какие чувства и обстоятельства на неё влияют и что важно осознать.',
           amount: 199,
           type: 'ai_5',
           name: 'Глубокий расклад на 5 карт'
@@ -2397,34 +2383,7 @@ choose.onmouseleave = () => {
 }
 
 
-function submitCustomQuestion() {
-  const input = document.getElementById('new-custom-question-input');
-  const question = input ? input.value.trim() : '';
 
-  if (!question) {
-    showMessage(aiMessage, 'Напиши, пожалуйста, свой вопрос.', true);
-    if (input) input.focus();
-    return;
-  }
-
-  if (getFreeQuestionsCount() >= 1) {
-    const paidInput = document.getElementById('paid-question');
-    const panel = document.getElementById('paid-continuation-panel');
-
-    localStorage.setItem('pendingDeeperQuestion', question);
-
-    if (paidInput) paidInput.value = question;
-
-    if (panel) {
-      panel.style.display = 'block';
-      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    return;
-  }
-
-  input.value = '';
-  requestTarot(question, false);
 }
 function selectPack(packageName, questions, spreadType) {
   localStorage.setItem('pendingPackQuestions', JSON.stringify(questions));
@@ -2988,6 +2947,10 @@ async function selectDailyTopic(button) {
 
   const topic = button.dataset.topic;
   window.selectedDailyTopic = topic;
+   if (topic === 'У меня свой вопрос') {
+  openCustomQuestionForm();
+  return;
+}
 
   // Если бесплатный вопрос уже использован
   if (getFreeQuestionsCount() >= 1) {
