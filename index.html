@@ -3550,9 +3550,10 @@ window.openPaymentForm = function (packageName, amount, spreadType) {
   localStorage.setItem('pendingSpreadType', spreadType || 'single');
   const amountInput = document.getElementById('pay-amount');
   if (amountInput) amountInput.value = String(window.currentAmount);
-
-  document.getElementById('payment-widget-container').innerHTML = '';
-
+   
+const paymentContainer = document.getElementById('payment-widget-container');
+if (paymentContainer) paymentContainer.innerHTML = '';
+   
   const btn = document.getElementById('pay-submit-btn');
   if (btn) {
     btn.style.display = 'block';
@@ -4200,5 +4201,48 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => { document.getElementById('cookie-banner').style.display = 'block'; }, 2000);
   }
 </script>
+<!-- ОКНО ОПЛАТЫ -->
+<div id="payment-modal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:rgba(30,25,30,0.65);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+  <div style="
+    position:relative;
+    width:100%;
+    max-width:440px;
+    background:#FFFEF8;
+    border:1px solid #B99A5B;
+    border-radius:14px;
+    padding:25px;
+    text-align:center;
+  ">
+    <button type="button"
+      onclick="window.closePaymentForm()"
+      style="position:absolute;right:15px;top:10px;border:0;background:none;font-size:25px;cursor:pointer;">
+      ×
+    </button>
+
+    <h3 id="selected-package-name"></h3>
+
+    <input type="hidden" id="pay-amount">
+
+    <div id="pay-message" style="margin:12px 0;"></div>
+
+    <button type="button"
+      id="pay-submit-btn"
+      onclick="window.submitPayment()"
+      style="width:100%;padding:15px;background:#B99A5B;color:white;border:0;border-radius:8px;cursor:pointer;">
+      Перейти к оплате
+    </button>
+
+    <div id="payment-widget-container"></div>
+  </div>
+</div>
 </body>
 </html>
