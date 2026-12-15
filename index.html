@@ -2319,9 +2319,26 @@ function openCustomQuestionForm() {
 
         const choose = document.createElement('button');
         choose.type = 'button';
-        choose.className = 'btn';
-        choose.textContent = 'Выбрать эту глубину';
-        choose.style.width = '100%';
+       choose.textContent = 'Выбрать глубину';
+choose.style.cssText = `
+  width:100%;
+  padding:12px 16px;
+  background:rgba(185,154,91,0.07);
+  border:1px solid rgba(185,154,91,0.55);
+  border-radius:9px;
+  color:#29252A;
+  font-family:inherit;
+  font-size:13px;
+  letter-spacing:0.2px;
+  cursor:pointer;
+  transition:background .25s ease;
+`;
+choose.onmouseenter = () => {
+  choose.style.background = 'rgba(185,154,91,0.14)';
+};
+choose.onmouseleave = () => {
+  choose.style.background = 'rgba(185,154,91,0.07)';
+};
 
         const payment = document.createElement('div');
         payment.style.display = 'none';
