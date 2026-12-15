@@ -1166,9 +1166,7 @@ backdrop-filter:blur(1px);
   box-sizing:border-box;
   text-align:center;
 ">
-  <div style="
-    color:#B99A5B;
-  
+     
 <div style="
   background:rgba(255,254,248,0.94);
   border:1px solid rgba(185,154,91,0.55);
@@ -3094,77 +3092,19 @@ function incrementFreeQuestionsCount() {
 
 function updateFormState() {
   const count = getFreeQuestionsCount();
-  const qInput = document.getElementById('question');
-  const payBtn = document.getElementById('ai-pay-btn');
+
+  const oldPayBtn = document.getElementById('ai-pay-btn');
+  if (oldPayBtn) oldPayBtn.remove();
 
   if (count >= 1) {
     if (aiSubmit) aiSubmit.style.display = 'none';
-
-    if (!payBtn) {
-      const container = document.createElement('div');
-      container.id = 'ai-pay-btn';
-      container.style.display = 'grid';
-      container.style.gap = '10px';
-      container.style.marginTop = '15px';
-
-      const tariffs = [
-  { name: 'Расклад на 3 карты — 99 ₽', amount: 99, type: 'ai_3' },
-  { name: 'Глубокий расклад на 5 карт — 199 ₽', amount: 199, type: 'ai_5' },
-  { name: 'Расширенный расклад на 7 карт — 299 ₽', amount: 299, type: 'ai_7' }
-];
-
-      tariffs.forEach(tariff => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn';
-        btn.textContent = tariff.name;
-        btn.style.width = '100%';
-
-        btn.onclick = () => {
-          const question = qInput ? qInput.value.trim() : '';
-
-          if (!question) {
-            showMessage(aiMessage, 'Пожалуйста, напишите ваш вопрос выше.', true);
-            if (qInput) qInput.focus();
-            return;
-          }
-
-          localStorage.setItem('pendingDeeperQuestion', question);
-
-          window.openPaymentForm(
-            tariff.name,
-            tariff.amount,
-            tariff.type
-          );
-        };
-
-        container.appendChild(btn);
-      });
-
-      const actions = aiSubmit
-  ? aiSubmit.closest('.ai-actions')
-  : null;
-
-if (actions && actions.parentNode) {
-  actions.parentNode.insertBefore(container, actions.nextSibling);
-} else if (aiForm) {
-  aiForm.appendChild(container);
-}
-    }
-
   } else {
     if (aiSubmit) {
       aiSubmit.style.display = 'inline-block';
       aiSubmit.disabled = false;
     }
-
-    if (payBtn) payBtn.remove();
-
-    if (aiMessage) showMessage(aiMessage, '');
   }
 }
-
-
 
 
 function loadReadings() {
