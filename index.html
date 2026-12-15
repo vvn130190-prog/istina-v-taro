@@ -2259,6 +2259,8 @@ function selectTopic(questionText, amount, spreadType = 'single') {
 
 
  
+
+
 function openCustomQuestionForm() {
   closeTopicsMenu();
 
@@ -2280,23 +2282,67 @@ function openCustomQuestionForm() {
 
     if (getFreeQuestionsCount() >= 1) {
       const tariffs = [
-        { name: 'Расклад на 3 карты — 99 ₽', amount: 99, type: 'ai_3' },
-        { name: 'Глубокий расклад на 5 карт — 199 ₽', amount: 199, type: 'ai_5' },
-        { name: 'Расширенный расклад на 7 карт — 299 ₽', amount: 299, type: 'ai_7' }
+        {
+          title: '✧ Увидеть ситуацию глубже',
+          description: 'Три карты помогут рассмотреть суть ситуации, её скрытые стороны и возможное направление развития.',
+          amount: 99,
+          type: 'ai_3',
+          name: 'Расклад на 3 карты'
+        },
+        {
+          title: '✧ Разобраться в причинах',
+          description: 'Пять карт помогут увидеть, что привело к ситуации, какие чувства и обстоятельства на неё влияют и что важно осознать.',
+          amount: 199,
+          type: 'ai_5',
+          name: 'Глубокий расклад на 5 карт'
+        },
+        {
+          title: '✧ Полная картина ситуации',
+          description: 'Семь карт — подробный разбор скрытых мотивов, препятствий, возможностей, направлений развития и совета карт.',
+          amount: 299,
+          type: 'ai_7',
+          name: 'Расширенный расклад на 7 карт'
+        }
       ];
 
       tariffs.forEach(tariff => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn';
-        btn.textContent = tariff.name;
-        btn.style.width = '100%';
+        const card = document.createElement('div');
+        card.style.cssText = 'padding:14px;margin-top:10px;border:1px solid rgba(185,154,91,.4);border-radius:12px;background:#FFFEF8;';
 
-        btn.onclick = () => {
+        const title = document.createElement('div');
+        title.textContent = tariff.title;
+        title.style.cssText = 'font-weight:600;margin-bottom:8px;color:#29252A;';
+
+        const description = document.createElement('p');
+        description.textContent = tariff.description;
+        description.style.cssText = 'font-size:13px;line-height:1.5;color:#77717A;margin:0 0 12px;';
+
+        const choose = document.createElement('button');
+        choose.type = 'button';
+        choose.className = 'btn';
+        choose.textContent = 'Выбрать эту глубину';
+        choose.style.width = '100%';
+
+        const payment = document.createElement('div');
+        payment.style.display = 'none';
+        payment.style.marginTop = '12px';
+        payment.style.textAlign = 'center';
+
+        const price = document.createElement('p');
+        price.textContent = tariff.amount + ' ₽';
+        price.style.cssText = 'font-size:20px;font-weight:600;margin:0 0 10px;color:#29252A;';
+
+        const payButton = document.createElement('button');
+        payButton.type = 'button';
+        payButton.className = 'btn';
+        payButton.textContent = 'Перейти к оплате';
+        payButton.style.width = '100%';
+
+        payButton.onclick = () => {
           const question = input ? input.value.trim() : '';
 
           if (!question) {
-            showMessage(aiMessage, 'Напиши свой вопрос перед выбором расклада.', true);
+            showMessage(aiMessage, 'Сначала напиши свой вопрос.', true);
             if (input) input.focus();
             return;
           }
@@ -2310,7 +2356,19 @@ function openCustomQuestionForm() {
           );
         };
 
-        tariffsBox.appendChild(btn);
+        choose.onclick = () => {
+          payment.style.display = 'block';
+        };
+
+        payment.appendChild(price);
+        payment.appendChild(payButton);
+
+        card.appendChild(title);
+        card.appendChild(description);
+        card.appendChild(choose);
+        card.appendChild(payment);
+
+        tariffsBox.appendChild(card);
       });
     }
   }
