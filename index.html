@@ -3004,7 +3004,8 @@ function renderDailyCard() {
 window.flipCard = renderDailyCard;
 
 
-async function selectDailyTopic(button) {
+
+function selectDailyTopic(button) {
   document.querySelectorAll('.daily-topic-option').forEach(option => {
     option.style.background = 'rgba(255,254,248,0.7)';
     option.style.borderColor = 'rgba(185,154,91,0.4)';
@@ -3015,10 +3016,16 @@ async function selectDailyTopic(button) {
 
   const topic = button.dataset.topic;
   window.selectedDailyTopic = topic;
-   if (topic === 'У меня свой вопрос') {
+
   openCustomQuestionForm();
-  return;
+
+  const input = document.getElementById('custom-question-input');
+
+  if (input && topic !== 'У меня свой вопрос') {
+    input.value = topic;
+  }
 }
+
 
   // Если бесплатный вопрос уже использован
   if (getFreeQuestionsCount() >= 1) {
