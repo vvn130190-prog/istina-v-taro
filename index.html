@@ -3406,11 +3406,74 @@ aiAnswer.innerHTML = `
         ${buttonsHtml}
       `;
 
+
       aiAnswer.classList.add('visible');
     }
-if (!isPaidContinuation && aiAnswer) {
-  showReviewForm();
+
+    // Показываем платное продолжение после бесплатного ответа
+    if (!isPaidContinuation) {
+      const panel = document.getElementById('paid-continuation-panel');
+      const paidInput = document.getElementById('paid-question');
+      const tariffsBox = document.getElementById('paid-tariffs');
+
+      if (paidInput) {
+        paidInput.value = question;
+        paidInput.placeholder = 'Можешь уточнить свой вопрос...';
+      }
+
+      if (tariffsBox) {
+        const tariffs = [
+          { name: 'Расклад на 3 карты — 99 ₽', amount: 99, type: 'ai_3' },
+          { name: 'Глубокий расклад на 5 карт — 199 ₽', amount: 199, type: 'ai_5' },
+          { name: 'Расширенный расклад на 7 карт — 299 ₽', amount: 299, type: 'ai_7' }
+        ];
+
+        tariffsBox.innerHTML = '';
+
+        tariffs.forEach(tariff => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn';
+          btn.textContent = tariff.name;
+          btn.style.width = '100%';
+
+          btn.onclick = () => {
+            const selectedQuestion = paidInput ? paidInput.value.trim() : '';
+
+            if (!selectedQuestion) {
+              showMessage(aiMessage, 'Напиши свой вопрос перед выбором расклада.', true);
+              return;
+            }
+
+            localStorage.setItem('pendingDeeperQuestion', selectedQuestion);
+
+            window.openPaymentForm(
+              tariff.name,
+              tariff.amount,
+              tariff.type
+            );
+          };
+
+          tariffsBox.appendChild(btn);
+        });
+      }
+
+     if (panel) {
+  panel.style.display = 'block';
+
+  setTimeout(() => {
+    panel.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+  }, 400);
 }
+    }
+
+    if (!isPaidContinuation && aiAnswer) {
+      showReviewForm();
+    }
+
 saveReading(question, answer, data.cards || [], data.spreadType || '');
 
 if (!isPaidContinuation) {
