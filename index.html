@@ -3964,13 +3964,14 @@ if (blocks.length === 0 && cards.length === 0) {
           aiAnswer.classList.add('visible');
         }
 
-        const deeperQuestion = localStorage.getItem('pendingDeeperQuestion') || '';
-
-         
+      const deeperQuestion = localStorage.getItem('pendingDeeperQuestion') || '';
 
 return;
+}
 
-      if (data.status !== 'pending') throw new Error(data.error || 'Не удалось получить расклад');
+if (data.status !== 'pending') {
+  throw new Error(data.error || 'Не удалось получить расклад');
+}
     } catch (error) {
       console.error('Ошибка проверки оплаты:', error);
     }
