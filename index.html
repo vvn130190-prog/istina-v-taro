@@ -3570,12 +3570,13 @@ aiAnswer.innerHTML = `
       }
 
       localStorage.setItem('pendingDeeperQuestion', question);
+localStorage.setItem('pendingSpreadType', tariff.type);
 
-      window.openPaymentForm(
-        tariff.name,
-        tariff.amount,
-        tariff.type
-      );
+window.openPaymentForm(
+  tariff.name,
+  tariff.amount,
+  tariff.type
+);
     };
 
     title.onclick = () => {
