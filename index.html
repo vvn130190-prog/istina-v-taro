@@ -3113,8 +3113,7 @@ async function selectDailyTopic(button) {
         const choose = document.createElement('button');
         choose.type = 'button';
         choose.textContent = 'Выбрать расклад';
-        choose.style.cssText = 'padding:10px 14px;border:1px solid #B99A5B;border-radius:8px;background:transparent;color:#29252A;font-size:12px;cursor:pointer;';
-
+choose.style.cssText = 'padding:10px 16px;border:1px solid #B99A5B;border-radius:8px;background:linear-gradient(135deg,#C8AC72,#B99A5B);color:#FFFEF8;font-size:12px;font-weight:600;cursor:pointer;transition:opacity 0.2s;';
         choose.onclick = () => {
           const selectedQuestion = paidInput ? paidInput.value.trim() : '';
 
