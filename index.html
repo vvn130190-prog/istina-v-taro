@@ -3853,11 +3853,11 @@ async function checkPaidReading(paymentId = null) {
   paymentId
 });
       if (!response.ok) throw new Error(data.error || 'Ошибка получения расклада');
+if (data.status === 'success' && data.answer) {
+  let text = data.answer;
+  const cards = Array.isArray(data.cards) ? data.cards : [];
 
-      if (data.status === 'success' && data.answer) {
-        if (aiAnswer) {
-          let text = data.answer;
-         
+  if (aiAnswer) {     
 
         
 const getImg = (name) => {
@@ -3893,11 +3893,7 @@ const getImg = (name) => {
 <img src="/icons/${file}" alt="${name}" style="width:100%; border-radius:8px; border:1px solid #B99A5B; box-shadow:0 2px 6px rgba(185,154,91,0.12); display:block;">    <div style="font-size:12px; color:var(--gold); margin-top:6px; font-weight:600;">${name}</div>
   </div>`;
 };
-
-
-       
-const cards = Array.isArray(data.cards) ? data.cards : [];
-           showMessage(
+            showMessage(
   aiMessage,
   'Диагностика: карт получено — ' +
   (Array.isArray(data.cards) ? data.cards.length : 'нет массива')
@@ -4067,7 +4063,29 @@ if (blocks.length === 0 && cards.length === 0) {
           aiAnswer.classList.add('visible');
         }
 
-      const deeperQuestion = localStorage.getItem('pendingDeeperQuestion') || '';
+   const deeperQuestion =
+  localStorage.getItem('pendingDeeperQuestion') ||
+  localStorage.getItem('pendingQuestion') ||
+  'Мой расклад';
+
+const spreadType =
+  localStorage.getItem('pendingSpreadType') || 'ai_3';
+
+// Сохраняем оплаченный расклад
+saveReading(
+  deeperQuestion,
+  text,
+  cards,
+  spreadType
+);
+
+// Очищаем данные завершённого платежа
+localStorage.removeItem('pendingPaymentId');
+localStorage.removeItem('pendingDeeperQuestion');
+localStorage.removeItem('pendingSpreadType');
+localStorage.removeItem('pendingPackQuestions');
+
+showMessage(aiMessage, 'Твой расклад готов ✧', false);
 
 return;
 }
