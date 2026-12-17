@@ -1319,36 +1319,84 @@ onclick="openCustomQuestionForm()"
 
   <div id="paid-tariffs" style="display:grid; gap:10px; margin-top:15px;"></div>
 
-</div>
-  </div>
-<div class="my-readings" id="my-readings" style="margin-top:30px;">
-  <details style="
-    background:rgba(255,254,248,0.7);
-    border:1px solid rgba(185,154,91,0.4);
-    border-radius:12px;
-    padding:16px 20px;
-  ">
+
+<div class="my-readings" id="my-readings" style="
+  margin-top:32px;
+  padding:18px;
+  background:linear-gradient(145deg,#FFFEF8 0%,#F7F1E6 100%);
+  border:1px solid rgba(185,154,91,0.42);
+  border-radius:16px;
+  box-shadow:0 5px 20px rgba(80,65,40,0.06);
+">
+  <details>
     <summary style="
       color:#29252A;
-      font-size:16px;
+      font-family:Georgia,serif;
+      font-size:19px;
       font-weight:500;
       cursor:pointer;
       list-style:none;
       display:flex;
       justify-content:space-between;
       align-items:center;
+      gap:12px;
+      padding:5px 2px;
     ">
-      Мои расклады
-      <span style="color:#B99A5B;font-size:20px;">＋</span>
+      <span style="display:flex;align-items:center;gap:12px;">
+        <span style="
+          width:42px;
+          height:42px;
+          flex-shrink:0;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          background:#EDE3D1;
+          border:1px solid rgba(185,154,91,0.35);
+          border-radius:11px;
+          color:#9B7940;
+          font-size:21px;
+        ">✧</span>
+        <span>
+          <span style="display:block;">Мои расклады</span>
+          <span style="
+            display:block;
+            margin-top:4px;
+            font-family:Arial,sans-serif;
+            font-size:11px;
+            color:#81786C;
+            font-weight:400;
+            letter-spacing:0.3px;
+          ">Твоя личная история в Таро</span>
+        </span>
+      </span>
+
+      <span style="
+        width:34px;
+        height:34px;
+        flex-shrink:0;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#B99A5B;
+        color:#FFFFFF;
+        border-radius:50%;
+        font-size:21px;
+        font-weight:300;
+      ">＋</span>
     </summary>
 
-    <div id="readings-list" style="margin-top:18px;">
+    <div id="readings-list" style="
+      margin-top:18px;
+      padding-top:15px;
+      border-top:1px solid rgba(185,154,91,0.25);
+    ">
       <p class="muted" style="font-size:14px">
         Пока пусто. Задай первый вопрос — он сохранится здесь.
       </p>
     </div>
   </details>
 </div>
+
    <p style="
     color:#B99A5B;
     font-size:13px;
