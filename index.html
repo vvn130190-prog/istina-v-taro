@@ -3134,8 +3134,8 @@ async function selectDailyTopic(button) {
         }
       ];
 
-      tariffs.forEach(tariff => {
-        const item = document.createElement('div');
+tariffs.forEach((tariff, index) => {
+         const item = document.createElement('div');
         item.style.cssText = 'border:1px solid rgba(185,154,91,0.35);border-radius:10px;margin-bottom:9px;overflow:hidden;background:rgba(255,254,248,0.7);';
 
         
@@ -3160,18 +3160,19 @@ async function selectDailyTopic(button) {
         ">＋</span>
       `;
 
-      title.style.cssText = `
+           title.style.cssText = `
         display:flex;
         align-items:center;
         justify-content:space-between;
         gap:12px;
         width:100%;
-        padding:12px 14px;
-        border:0;
-        background:transparent;
-        color:#29252A;
-        font-family:inherit;
-        font-size:14px;
+        padding:14px 16px;
+        border:1px solid rgba(185,154,91,0.35);
+        border-radius:9px;
+        background:${index === 0 ? 'rgba(185,154,91,0.12)' : 'transparent'};
+        color:${index === 0 ? '#A3844D' : '#29252A'};
+        font-family:Georgia,serif;
+        font-size:16px;
         font-weight:600;
         text-align:left;
         cursor:pointer;
