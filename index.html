@@ -3138,10 +3138,45 @@ async function selectDailyTopic(button) {
         const item = document.createElement('div');
         item.style.cssText = 'border:1px solid rgba(185,154,91,0.35);border-radius:10px;margin-bottom:9px;overflow:hidden;background:rgba(255,254,248,0.7);';
 
-        const title = document.createElement('button');
-        title.type = 'button';
-        title.textContent = tariff.title;
-        title.style.cssText = 'width:100%;padding:14px 16px;text-align:left;background:transparent;border:0;color:#29252A;font-family:Georgia,serif;font-size:16px;cursor:pointer;';
+        
+      const title = document.createElement('button');
+      title.type = 'button';
+
+      title.innerHTML = `
+        <span>${tariff.title}</span>
+        <span class="tariff-plus" style="
+          width:27px;
+          height:27px;
+          flex-shrink:0;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          border-radius:50%;
+          background:#F0E7D7;
+          color:#A3844D;
+          font-size:20px;
+          font-weight:400;
+          line-height:1;
+        ">＋</span>
+      `;
+
+      title.style.cssText = `
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        width:100%;
+        padding:12px 14px;
+        border:0;
+        background:transparent;
+        color:#29252A;
+        font-family:inherit;
+        font-size:14px;
+        font-weight:600;
+        text-align:left;
+        cursor:pointer;
+      `;
+
 
         const details = document.createElement('div');
         details.className = 'tariff-details';
@@ -3180,14 +3215,21 @@ choose.style.cssText = 'padding:10px 16px;border:1px solid #B99A5B;border-radius
           );
         };
 
-        title.onclick = () => {
+               title.onclick = () => {
           const wasOpen = details.style.display === 'block';
 
           tariffsBox.querySelectorAll('.tariff-details').forEach(el => {
             el.style.display = 'none';
           });
 
-          details.style.display = wasOpen ? 'none' : 'block';
+          tariffsBox.querySelectorAll('.tariff-plus').forEach(el => {
+            el.textContent = '＋';
+          });
+
+          if (!wasOpen) {
+            details.style.display = 'block';
+            title.querySelector('.tariff-plus').textContent = '−';
+          }
         };
 
         bottom.appendChild(price);
@@ -3211,11 +3253,6 @@ choose.style.cssText = 'padding:10px 16px;border:1px solid #B99A5B;border-radius
     return;
   }
 
-  // Если бесплатный вопрос ещё не использован
-  if (topic === 'У меня свой вопрос') {
-    openCustomQuestionForm();
-    return;
-  }
 
   if (window.topicRequestInProgress) return;
 
