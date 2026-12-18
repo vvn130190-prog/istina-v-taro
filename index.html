@@ -3847,6 +3847,16 @@ async function requestTarot(question, isPaidContinuation = false, requestedFreeT
     return;
   }
   if (aiSubmit) aiSubmit.disabled = true;
+if (typeof ym === 'function' && !isPaidContinuation) {
+  if (freeType === 'first') {
+    ym(114362542, 'reachGoal', 'first_free_start');
+  }
+
+  if (freeType === 'friday') {
+    ym(114362542, 'reachGoal', 'friday_free_start');
+  }
+}
+   
   showMessage(aiMessage, 'Карты раскладываются…');
    
   if (aiAnswer) { aiAnswer.classList.remove('visible'); 
@@ -4072,7 +4082,15 @@ const saved = saveReading(
 if (!saved) {
   throw new Error('Не удалось сохранить расклад. Попробуй ещё раз.');
 }
+if (typeof ym === 'function' && !isPaidContinuation) {
+  if (freeType === 'first') {
+    ym(114362542, 'reachGoal', 'first_free_success');
+  }
 
+  if (freeType === 'friday') {
+    ym(114362542, 'reachGoal', 'friday_free_success');
+  }
+}
 if (!isPaidContinuation && freeType) {
   incrementFreeQuestionsCount(freeType);
 }
@@ -4179,6 +4197,7 @@ window.openPaymentForm = function (packageName, amount, spreadType) {
   window.currentAmount = Number(amount) || 99;
 
   localStorage.setItem('pendingSpreadType', spreadType || 'single');
+   localStorage.setItem('pendingPaymentAmount', String(window.currentAmount));
   const amountInput = document.getElementById('pay-amount');
   if (amountInput) amountInput.value = String(window.currentAmount);
    
@@ -4248,9 +4267,8 @@ birthDate: localStorage.getItem('pendingBirthDate') || ''
       }
     });
 
-    checkout.on('success', () => {
-      if (window.ym) window.ym(114362542, 'reachGoal', 'payment_success');
-      const paymentId = localStorage.getItem('pendingPaymentId');
+checkout.on('success', () => {
+  const paymentId = localStorage.getItem('pendingPaymentId');
       window.closePaymentForm();
       try { checkout.destroy(); } catch (e) {}
       if (!paymentId) {
@@ -4526,18 +4544,31 @@ const spreadType =
   localStorage.getItem('pendingSpreadType') || 'ai_3';
 
 // Сохраняем оплаченный расклад
-saveReading(
+const saved = saveReading(
   deeperQuestion,
   text,
   cards,
   spreadType
 );
 
+if (!saved) {
+  throw new Error('Не удалось сохранить оплаченный расклад.');
+}
+
+// Передаём успешную оплату в Яндекс.Метрику
+if (typeof ym === 'function') {
+  ym(114362542, 'reachGoal', 'payment_success', {
+    spreadType: spreadType,
+    amount: Number(localStorage.getItem('pendingPaymentAmount')) || 0
+  });
+}
+
 // Очищаем данные завершённого платежа
 localStorage.removeItem('pendingPaymentId');
 localStorage.removeItem('pendingDeeperQuestion');
 localStorage.removeItem('pendingSpreadType');
 localStorage.removeItem('pendingPackQuestions');
+   localStorage.removeItem('pendingPaymentAmount');
 
 showMessage(aiMessage, 'Твой расклад готов ✧', false);
 
