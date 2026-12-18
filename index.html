@@ -3761,7 +3761,8 @@ ${escapeHtml(
           </span>
         </div>
 
-<div class="a" style="display:${index === 0 ? 'block' : 'none'};color:#39343A;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">
+<div class="a" style="
+display:none;color:#39343A;font-size:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:10px;">
 ${cardsHtml}
           ${formatTarotText(item.answer)}
         </div>
@@ -4089,7 +4090,11 @@ const saved = saveReading(
   question,
   answer,
   data.cards || [],
-  freeType === 'friday' ? 'friday' : (data.spreadType || '')
+  freeType === 'friday'
+    ? 'friday'
+    : freeType === 'first'
+      ? 'first'
+      : (data.spreadType || '')
 );
 
 if (!saved) {
