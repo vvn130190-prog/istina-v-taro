@@ -1308,44 +1308,63 @@ onclick="openCustomQuestionForm()"
     margin-bottom:12px;
   ">✧ ПЯТНИЧНЫЙ БОНУС ✧</div>
 
-  <div style="
+<div style="
+  color:#29252A;
+  font-family:Georgia,serif;
+  font-size:22px;
+  margin-bottom:9px;
+">Твой вопрос этой пятницы</div>
+
+<p style="
+  color:#625B60;
+  font-size:13px;
+  line-height:1.6;
+  margin:0 0 16px;
+">
+  Каждую пятницу — один бесплатный расклад на трёх картах по твоему вопросу.
+</p>
+
+<textarea
+  id="friday-free-question"
+  placeholder="Напиши свой вопрос..."
+  rows="3"
+  style="
+    display:block;
+    width:100%;
+    box-sizing:border-box;
+    padding:13px;
+    margin-bottom:12px;
+    border:1px solid rgba(185,154,91,.4);
+    border-radius:9px;
+    background:#FFFEF8;
     color:#29252A;
-    font-family:Georgia,serif;
-    font-size:22px;
-    margin-bottom:9px;
-  ">Твой вопрос этой пятницы</div>
+    font:14px Arial,sans-serif;
+    resize:vertical;
+  "
+></textarea>
 
-  <p style="
-    color:#625B60;
-    font-size:13px;
-    line-height:1.6;
-    margin:0 0 16px;
-  ">
-    Каждую пятницу — один бесплатный расклад на трёх картах по твоему вопросу.
-  </p>
+<button
+  type="button"
+  id="friday-free-button"
+  style="
+    width:100%;
+    padding:14px;
+    border:1px solid #B99A5B;
+    border-radius:9px;
+    background:#B99A5B;
+    color:#FFFFFF;
+    font-size:14px;
+    cursor:pointer;
+    opacity:0.7;
+  "
+  disabled
+>Пятничный бонус ✧</button>
 
-  <button
-    type="button"
-    id="friday-free-button"
-    style="
-      width:100%;
-      padding:14px;
-      border:1px solid #B99A5B;
-      border-radius:9px;
-      background:#B99A5B;
-      color:#FFFFFF;
-      font-size:14px;
-      cursor:pointer;
-      opacity:0.7;
-    "
-    disabled
-  >Пятничный бонус ✧</button>
-
-  <div id="friday-free-note" style="
-    margin-top:11px;
-    color:#81786C;
-    font-size:11px;
-  ">Скоро здесь можно будет задать бесплатный вопрос.</div>
+<div id="friday-free-note" style="
+  margin-top:11px;
+  color:#81786C;
+  font-size:11px;
+">Скоро здесь можно будет задать бесплатный вопрос.</div>
 </div>
    
 <div id="paid-continuation-panel" style="
@@ -2401,21 +2420,78 @@ function selectTopic(questionText, amount, spreadType = 'single') {
   }, 300);
 }
 
-function openCustomQuestionForm() {
-  closeTopicsMenu();
 
-  const panel = document.getElementById('paid-continuation-panel');
-  const input = document.getElementById('paid-question');
-  const tariffsBox = document.getElementById('paid-tariffs');
+function openFridayQuestion() {
+  const button = document.getElementById('friday-free-button');
+  const input = document.getElementById('friday-free-question');
+  const note = document.getElementById('friday-free-note');
 
-  if (!panel) return;
-
-  panel.style.display = 'block';
-
-  if (input) {
-    input.value = '';
-    input.placeholder = 'Напиши свой вопрос...';
+  if (!isFridayInMoscow()) {
+    if (note) note.textContent =
+      'Возвращайся в пятницу за бесплатным раскладом ✧';
+    return;
   }
+
+  const currentFriday = getCurrentFridayKey();
+
+  if (localStorage.getItem('fridayFreeQuestion') === currentFriday) {
+    if (note) note.textContent =
+      'Ты уже использовала пятничный бонус. Возвращайся в следующую пятницу ✧';
+    return;
+  }
+
+  const question = input ? input.value.trim() : '';
+
+  if (!question) {
+    if (note) note.textContent = 'Сначала напиши свой вопрос ✧';
+    if (input) input.focus();
+    return;
+  }
+
+  if (button) button.disabled = true;
+
+  requestTarot(question, false, 'friday')
+    .finally(() => {
+      const completed =
+        localStorage.getItem('fridayFreeQuestion') === currentFriday;
+
+      if (completed) {
+        if (note) note.textContent = 'Твой пятничный расклад готов ✧';
+        if (input) input.value = '';
+      }
+
+      if (button) {
+        button.disabled = completed;
+      }
+    });
+}
+
+function initFridayBonus() {
+  const button = document.getElementById('friday-free-button');
+  const note = document.getElementById('friday-free-note');
+
+  if (!button) return;
+
+  const available =
+    isFridayInMoscow() &&
+    localStorage.getItem('fridayFreeQuestion') !== getCurrentFridayKey();
+
+  button.disabled = !available;
+  button.style.opacity = available ? '1' : '0.55';
+  button.onclick = openFridayQuestion;
+
+  if (note && !available) {
+    note.textContent = isFridayInMoscow()
+      ? 'Ты уже использовала бонус этой пятницы ✧'
+      : 'Возвращайся в пятницу за бесплатным раскладом ✧';
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFridayBonus);
+} else {
+  initFridayBonus();
+}
 
 
 if (tariffsBox) {
@@ -3620,17 +3696,27 @@ function saveReading(question, answer, cards = [], spreadType = '') {
             'Королева Жезлов': 'Wands13.jpg', 'Король Жезлов': 'Wands14.jpg'
           }
    
-async function requestTarot(question, isPaidContinuation = false) {
+async function requestTarot(question, isPaidContinuation = false, requestedFreeType = null) {
 
-  const freeType = !isPaidContinuation
-    ? getAvailableFreeType()
-    : null;
+  let freeType = null;
+
+  if (!isPaidContinuation) {
+    if (requestedFreeType === 'friday') {
+      const currentFriday = getCurrentFridayKey();
+      const savedFriday = localStorage.getItem('fridayFreeQuestion');
+
+      if (isFridayInMoscow() && savedFriday !== currentFriday) {
+        freeType = 'friday';
+      }
+    } else {
+      freeType = getAvailableFreeType();
+    }
+  }
 
   if (!isPaidContinuation && !freeType) {
     if (aiSubmit) aiSubmit.disabled = false;
     return;
   }
-
   if (aiSubmit) aiSubmit.disabled = true;
   showMessage(aiMessage, 'Карты раскладываются…');
    
