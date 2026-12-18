@@ -4094,8 +4094,12 @@ if (typeof ym === 'function' && !isPaidContinuation) {
 if (!isPaidContinuation && freeType) {
   incrementFreeQuestionsCount(freeType);
 }
-if (getFreeQuestionsCount() < 1) {
-  showMessage(aiMessage, '');
+if (!isPaidContinuation && freeType) {
+  showMessage(
+    aiMessage,
+    'Твой расклад готов ✧ Он сохранён в разделе «Мои расклады».',
+    false
+  );
 }
    
 } catch (err) {
