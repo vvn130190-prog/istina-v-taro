@@ -1289,7 +1289,65 @@ onclick="openCustomQuestionForm()"
 </div>
 
 </div>
+<div id="friday-free-card" style="
+  max-width:560px;
+  width:calc(100% - 24px);
+  margin:20px auto;
+  padding:22px 18px;
+  box-sizing:border-box;
+  background:linear-gradient(145deg,#FFFEF8 0%,#F7F1E6 100%);
+  border:1px solid rgba(185,154,91,0.55);
+  border-radius:14px;
+  box-shadow:0 5px 18px rgba(80,65,40,0.06);
+  text-align:center;
+">
+  <div style="
+    color:#9B7940;
+    font-size:11px;
+    letter-spacing:2px;
+    margin-bottom:12px;
+  ">✧ ПЯТНИЧНЫЙ БОНУС ✧</div>
 
+  <div style="
+    color:#29252A;
+    font-family:Georgia,serif;
+    font-size:22px;
+    margin-bottom:9px;
+  ">Твой вопрос этой пятницы</div>
+
+  <p style="
+    color:#625B60;
+    font-size:13px;
+    line-height:1.6;
+    margin:0 0 16px;
+  ">
+    Каждую пятницу — один бесплатный расклад на трёх картах по твоему вопросу.
+  </p>
+
+  <button
+    type="button"
+    id="friday-free-button"
+    style="
+      width:100%;
+      padding:14px;
+      border:1px solid #B99A5B;
+      border-radius:9px;
+      background:#B99A5B;
+      color:#FFFFFF;
+      font-size:14px;
+      cursor:pointer;
+      opacity:0.7;
+    "
+    disabled
+  >Пятничный бонус ✧</button>
+
+  <div id="friday-free-note" style="
+    margin-top:11px;
+    color:#81786C;
+    font-size:11px;
+  ">Скоро здесь можно будет задать бесплатный вопрос.</div>
+</div>
+   
 <div id="paid-continuation-panel" style="
   display:none;
   width:calc(100% - 28px);
@@ -1396,16 +1454,6 @@ onclick="openCustomQuestionForm()"
     </div>
   </details>
 </div>
-
-   <p style="
-    color:#B99A5B;
-    font-size:13px;
-    line-height:1.5;
-    text-align:center;
-    margin:16px 0 0;
-  ">
-    ✧ Каждую пятницу — 1 вопрос для тебя бесплатно.
-</p>
 
   <p id="ai-message" class="disclaimer" aria-live="polite"></p>
   <div id="ai-answer"></div>
