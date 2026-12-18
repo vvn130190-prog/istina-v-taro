@@ -2503,11 +2503,70 @@ const fridayReading = readings.find(item => {
 });
 
 if (fridayReading && fridayResult) {
+  const cards = Array.isArray(fridayReading.cards)
+    ? fridayReading.cards
+    : [];
+
+  const cardsHtml = cards.length ? `
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      width:100%;
+      margin:18px 0;
+      align-items:start;
+    ">
+      ${cards.map(card => {
+        const normalizedName = String(card.name || '')
+          .toLowerCase()
+          .replace(/ё/g, 'е')
+          .trim();
+
+        let imageFile = null;
+
+        for (const [key, img] of Object.entries(cardImages)) {
+          const normalizedKey = key
+            .toLowerCase()
+            .replace(/ё/g, 'е')
+            .trim();
+
+          if (
+            normalizedName === normalizedKey ||
+            normalizedName.startsWith(normalizedKey + ' ') ||
+            normalizedName.startsWith(normalizedKey + ',') ||
+            normalizedName.startsWith(normalizedKey + ':')
+          ) {
+            imageFile = img;
+            break;
+          }
+        }
+
+        return `
+          <div style="min-width:0;text-align:center;">
+            ${imageFile ? `
+              <img src="/icons/${imageFile}"
+                   alt="${escapeHtml(card.name)}"
+                   style="display:block;width:100%;max-width:145px;height:210px;object-fit:contain;margin:0 auto;border:1.5px solid #B99A5B;border-radius:8px;background:#FFFEF8;padding:4px;box-sizing:border-box;">
+            ` : ''}
+            <div style="font-size:13px;font-weight:600;margin-top:7px;">
+              ${escapeHtml(card.name)}
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+              ${escapeHtml(card.position || '')}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  ` : '';
+
   fridayResult.innerHTML = `
+    ${cardsHtml}
     <div class="tarot-block">
       <p class="answer-text">${formatTarotText(fridayReading.answer)}</p>
     </div>
   `;
+
   fridayResult.style.display = 'block';
 }
 
@@ -4452,6 +4511,10 @@ if (blocks.length === 0 && cards.length === 0) {
 
           aiAnswer.innerHTML = `<div class="tarot-block" style="padding: 25px; background: #FCFAF5;">${html}</div>`;
           aiAnswer.classList.add('visible');
+     aiAnswer.scrollIntoView({
+  behavior: 'smooth',
+  block: 'start'
+});
         }
 
    const deeperQuestion =
