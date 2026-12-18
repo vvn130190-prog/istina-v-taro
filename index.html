@@ -3740,7 +3740,17 @@ readingsList.innerHTML = list.slice().reverse().map((item, index) => {
     return `
       <div class="reading-item" style="margin-bottom:10px;border:none;border-radius:10px;padding:15px;background:#FFF;">
         <div class="date" style="color:var(--gold);font-size:12px;margin-bottom:5px;">
-          ${escapeHtml(item.date || 'Без даты')}
+${escapeHtml(
+  item.date && !Number.isNaN(new Date(item.date).getTime())
+    ? new Date(item.date).toLocaleString('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    : 'Без даты'
+)}
         </div>
 
         <div class="q" style="font-weight:600;margin-bottom:10px;cursor:pointer;"
