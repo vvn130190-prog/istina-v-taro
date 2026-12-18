@@ -1,42 +1,6 @@
 
-import { Redis } from '@upstash/redis';
-import { randomUUID } from 'crypto';
-
-const redis = new Redis({
-  url: process.env.KV_REST_API_URL,
-  token: process.env.KV_REST_API_TOKEN,
-});
-
 const YANDEX_API_KEY = process.env.YANDEX_API_KEY;
 const YANDEX_FOLDER_ID = process.env.YANDEX_FOLDER_ID;
-function getCurrentFridayKeyMoscow() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Moscow',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(new Date());
-
-  const values = {};
-  parts.forEach(part => {
-    values[part.type] = part.value;
-  });
-
-  const date = new Date(Date.UTC(
-    Number(values.year),
-    Number(values.month) - 1,
-    Number(values.day)
-  ));
-
-  const daysSinceFriday = (date.getUTCDay() - 5 + 7) % 7;
-  date.setUTCDate(date.getUTCDate() - daysSinceFriday);
-
-  return [
-    date.getUTCFullYear(),
-    String(date.getUTCMonth() + 1).padStart(2, '0'),
-    String(date.getUTCDate()).padStart(2, '0')
-  ].join('-');
-}
 
 // Полная колода из 78 карт
 const DECK = [
@@ -89,19 +53,6 @@ function drawFreeCards() {
   }));
 }
 
-// Безопасное освобождение блокировки
-async function releaseLock(lockKey, lockToken) {
-  if (!lockKey || !lockToken) return;
-
-  await redis.eval(
-    `if redis.call("get", KEYS[1]) == ARGV[1]
-     then return redis.call("del", KEYS[1])
-     else return 0 end`,
-    [lockKey],
-    [lockToken]
-  );
-}
-
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -116,9 +67,6 @@ export default async function handler(req, res) {
       error: 'Method not allowed'
     });
   }
-
-  let lockKey = null;
-  let lockToken = null;
 
   try {
     const question =
@@ -136,46 +84,6 @@ export default async function handler(req, res) {
 
     if (!YANDEX_API_KEY || !YANDEX_FOLDER_ID) {
       throw new Error('Не настроены ключи YandexGPT.');
-    }
-
-    // Защита бесплатного вопроса
-    if (isFree) {
-      const forwardedFor = req.headers['x-forwarded-for'];
-
-      const ip = (
-        typeof forwardedFor === 'string'
-          ? forwardedFor.split(',')[0].trim()
-          : req.socket.remoteAddress || 'unknown'
-      );
-
-const fridayKey = getCurrentFridayKeyMoscow();
-const freeKey = `free_trial:${ip}:${fridayKey}`;
-      const hasUsedFree = await redis.get(freeKey);
-
-      if (hasUsedFree) {
-        return res.status(403).json({
-          error: 'Вы уже использовали бесплатный вопрос.'
-        });
-      }
-
-      // Не допускаем одновременную генерацию нескольких бесплатных ответов
-lockKey = `free_trial_lock:${ip}:${fridayKey}`;
-      lockToken = randomUUID();
-
-      const lock = await redis.set(
-        lockKey,
-        lockToken,
-        { nx: true, ex: 300 }
-      );
-
-      if (!lock) {
-        lockKey = null;
-        lockToken = null;
-
-        return res.status(429).json({
-          error: 'Бесплатный расклад уже готовится. Подожди немного.'
-        });
-      }
     }
 
     // Для бесплатного расклада вытягиваем три карты
@@ -288,23 +196,6 @@ ${question}
       throw new Error('YandexGPT вернул пустой ответ.');
     }
 
-    // Засчитываем бесплатный вопрос только после успешной генерации
-    if (isFree) {
-      const forwardedFor = req.headers['x-forwarded-for'];
-
-      const ip = (
-        typeof forwardedFor === 'string'
-          ? forwardedFor.split(',')[0].trim()
-          : req.socket.remoteAddress || 'unknown'
-      );
-
-     await redis.set(
-  `free_trial:${ip}:${getCurrentFridayKeyMoscow()}`,
-  'true',
-  { ex: 691200 }
-);
-    }
-
     return res.status(200).json({
       answer,
       cards,
@@ -317,14 +208,5 @@ ${question}
     return res.status(500).json({
       error: 'Не удалось подготовить расклад. Попробуй ещё раз.'
     });
-
-  } finally {
-    if (lockKey && lockToken) {
-      try {
-        await releaseLock(lockKey, lockToken);
-      } catch (error) {
-        console.error('Не удалось освободить блокировку:', error);
-      }
-    }
   }
 }
