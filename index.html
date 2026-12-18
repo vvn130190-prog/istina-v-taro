@@ -3312,26 +3312,65 @@ function getCurrentFridayKey() {
   ].join('-');
 }
 
-function getFreeQuestionsCount() {
-  const savedFriday = localStorage.getItem('freeQuestionFriday');
-  const currentFriday = getCurrentFridayKey();
+// Проверяем, пятница ли сейчас по Москве
+function isFridayInMoscow() {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Moscow',
+    weekday: 'short'
+  }).format(new Date()) === 'Fri';
+}
 
-  if (savedFriday !== currentFriday) {
-    return 0;
+// Проверяем, какое бесплатное право доступно
+function getAvailableFreeType() {
+  // Переносим старый счётчик, чтобы прежние посетители
+  // не получили первый вопрос повторно
+  const oldCount = parseInt(
+    localStorage.getItem('freeQuestionsCount') || '0',
+    10
+  );
+
+  if (
+    localStorage.getItem('firstFreeQuestionUsed') !== 'true' &&
+    oldCount > 0
+  ) {
+    localStorage.setItem('firstFreeQuestionUsed', 'true');
   }
 
-  return parseInt(localStorage.getItem('freeQuestionsCount') || '0', 10);
+  // Первый бесплатный вопрос
+  if (localStorage.getItem('firstFreeQuestionUsed') !== 'true') {
+    return 'first';
+  }
+
+  // Отдельный пятничный бонус
+  if (!isFridayInMoscow()) {
+    return null;
+  }
+
+  const currentFriday = getCurrentFridayKey();
+  const savedFriday = localStorage.getItem('fridayFreeQuestion');
+
+  if (savedFriday !== currentFriday) {
+    return 'friday';
+  }
+
+  return null;
 }
 
-function setFreeQuestionsCount(n) {
-  localStorage.setItem('freeQuestionsCount', String(n));
-  localStorage.setItem('freeQuestionFriday', getCurrentFridayKey());
+// Совместимость с прежними проверками на сайте
+function getFreeQuestionsCount() {
+  return getAvailableFreeType() ? 0 : 1;
 }
 
-function incrementFreeQuestionsCount() {
-  setFreeQuestionsCount(getFreeQuestionsCount() + 1);
-}
+// Отмечаем использованное право
+function incrementFreeQuestionsCount(type) {
+  if (type === 'first') {
+    localStorage.setItem('firstFreeQuestionUsed', 'true');
+  }
 
+  if (type === 'friday') {
+    localStorage.setItem('fridayFreeQuestion', getCurrentFridayKey());
+  }
+}
 
 function updateFormState() {
   const count = getFreeQuestionsCount();
@@ -3496,9 +3535,22 @@ function saveReading(question, answer, cards = [], spreadType = '') {
           }
    
 async function requestTarot(question, isPaidContinuation = false) {
+
+  const freeType = !isPaidContinuation
+    ? getAvailableFreeType()
+    : null;
+
+  if (!isPaidContinuation && !freeType) {
+    if (aiSubmit) aiSubmit.disabled = false;
+    return;
+  }
+
   if (aiSubmit) aiSubmit.disabled = true;
   showMessage(aiMessage, 'Карты раскладываются…');
-  if (aiAnswer) { aiAnswer.classList.remove('visible'); aiAnswer.innerHTML = ''; }
+   
+  if (aiAnswer) { aiAnswer.classList.remove('visible'); 
+                 aiAnswer.innerHTML = '';
+                }
 
   try {
     let history = [];
@@ -3509,8 +3561,9 @@ async function requestTarot(question, isPaidContinuation = false) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ 
           question: question, 
-          isFree: !isPaidContinuation && getFreeQuestionsCount() < 1,
-          history: history 
+isFree: Boolean(freeType),
+freeType: freeType,
+         history: history 
       })
     });
 
@@ -3705,8 +3758,8 @@ window.openPaymentForm(
 
 saveReading(question, answer, data.cards || [], data.spreadType || '');
 
-if (!isPaidContinuation) {
-  incrementFreeQuestionsCount();
+if (!isPaidContinuation && freeType) {
+  incrementFreeQuestionsCount(freeType);
 }
 
 if (getFreeQuestionsCount() < 1) {
@@ -3718,9 +3771,6 @@ if (getFreeQuestionsCount() < 1) {
 
   if (err.message === 'Вы уже использовали бесплатный вопрос.') {
 
-    if (getFreeQuestionsCount() < 1) {
-      incrementFreeQuestionsCount();
-    }
 
     const panel = document.getElementById('paid-continuation-panel');
     const paidInput = document.getElementById('paid-question');
