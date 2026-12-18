@@ -74,8 +74,9 @@ export default async function handler(req, res) {
         ? req.body.question.trim()
         : '';
 
-    const isFree = req.body?.isFree === true;
-
+const isFree = req.body?.isFree === true;
+const freeType = req.body?.freeType || null;
+const isFridayFree = isFree && freeType === 'friday';
     if (!question) {
       return res.status(400).json({
         error: 'Пожалуйста, укажи свой вопрос.'
@@ -87,8 +88,7 @@ export default async function handler(req, res) {
     }
 
     // Для бесплатного расклада вытягиваем три карты
-    const cards = isFree ? drawFreeCards() : [];
-
+const cards = (isFree || isFridayFree) ? drawFreeCards() : [];
     const cardsDescription = cards
       .map((card, index) =>
         `${index + 1}. ${card.position}: ${card.name}`
@@ -196,11 +196,12 @@ ${question}
       throw new Error('YandexGPT вернул пустой ответ.');
     }
 
-    return res.status(200).json({
-      answer,
-      cards,
-      spreadType: isFree ? 'free_3' : null
-    });
+   return res.status(200).json({
+  answer,
+  cards,
+  spreadType: isFree ? 'free_3' : null,
+  freeType: isFree ? freeType : null
+});
 
   } catch (error) {
     console.error('ОШИБКА В TAROT.JS:', error);
