@@ -3960,12 +3960,20 @@ window.openPaymentForm(
       showReviewForm();
     }
 
-saveReading(question, answer, data.cards || [], data.spreadType || '');
+const saved = saveReading(
+  question,
+  answer,
+  data.cards || [],
+  data.spreadType || ''
+);
+
+if (!saved) {
+  throw new Error('Не удалось сохранить расклад. Попробуй ещё раз.');
+}
 
 if (!isPaidContinuation && freeType) {
   incrementFreeQuestionsCount(freeType);
 }
-
 if (getFreeQuestionsCount() < 1) {
   showMessage(aiMessage, '');
 }
