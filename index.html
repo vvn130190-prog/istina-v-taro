@@ -4157,6 +4157,14 @@ if (!isPaidContinuation && freeType) {
 
 } finally {
   if (aiSubmit) aiSubmit.disabled = false;
+
+  if (!isPaidContinuation && freeType === 'first') {
+    const freeButton = document.querySelector('#new-tarot-interface button');
+    if (freeButton) {
+      freeButton.textContent = 'Твой расклад готов ✧ Смотри ниже';
+      freeButton.disabled = false;
+    }
+  }
 }
 
 }
