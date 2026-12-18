@@ -4097,9 +4097,16 @@ if (!isPaidContinuation && freeType) {
 if (!isPaidContinuation && freeType) {
   showMessage(
     aiMessage,
-    'Твой расклад готов ✧ Он сохранён в разделе «Мои расклады».',
+    'Твой расклад готов ✧ Результат открыт ниже.',
     false
   );
+
+  if (aiAnswer) {
+    aiAnswer.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
 }
    
 } catch (err) {
