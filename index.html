@@ -2494,112 +2494,189 @@ if (document.readyState === 'loading') {
 }
 
 
-if (tariffsBox) {
-  tariffsBox.innerHTML = '';
 
-  if (getFreeQuestionsCount() >= 1) {
-    const tariffs = [
-      {
-        title: '✧ Увидеть ситуацию глубже',
-        description: 'Три карты помогут рассмотреть суть ситуации, её скрытые стороны и возможное направление развития.',
-        amount: 99,
-        type: 'ai_3',
-        name: 'Расклад на 3 карты',
-        cards: '3 карты'
-      },
-      {
-        title: '✧ Разобраться в причинах',
-        description: 'Пять карт помогут увидеть, что привело к ситуации, какие чувства и обстоятельства на неё влияют и что важно осознать.',
-        amount: 199,
-        type: 'ai_5',
-        name: 'Глубокий расклад на 5 карт',
-        cards: '5 карт'
-      },
-      {
-        title: '✧ Полная картина ситуации',
-        description: 'Семь карт дадут подробный разбор скрытых мотивов, препятствий, возможностей и направлений развития.',
-        amount: 299,
-        type: 'ai_7',
-        name: 'Расширенный расклад на 7 карт',
-        cards: '7 карт'
-      }
-    ];
+function openCustomQuestionForm() {
+  closeTopicsMenu();
 
-    tariffs.forEach((tariff, index) => {
-      const item = document.createElement('div');
-      item.style.cssText = `
-        margin-top:8px;
-        border:1px solid rgba(185,154,91,.38);
-        border-radius:10px;
-        overflow:hidden;
-        background:#FFFEF8;
-      `;
+  const panel = document.getElementById('paid-continuation-panel');
+  const input = document.getElementById('paid-question');
+  const tariffsBox = document.getElementById('paid-tariffs');
 
-      const title = document.createElement('button');
-      title.type = 'button';
-      title.textContent = tariff.title;
-      title.style.cssText = `
+  if (!panel) return;
+
+  panel.style.display = 'block';
+
+  if (input) {
+    input.value = '';
+    input.placeholder = 'Напиши свой вопрос...';
+  }
+
+  if (tariffsBox) {
+    tariffsBox.innerHTML = '';
+
+    if (getFreeQuestionsCount() >= 1) {
+      const tariffs = [
+        {
+          title: '✧ Увидеть ситуацию глубже',
+          description: 'Три карты помогут рассмотреть суть ситуации, её скрытые стороны и возможное направление развития.',
+          amount: 99,
+          type: 'ai_3',
+          name: 'Расклад на 3 карты',
+          cards: '3 карты'
+        },
+        {
+          title: '✧ Разобраться в причинах',
+          description: 'Пять карт помогут увидеть, что привело к ситуации, какие чувства и обстоятельства на неё влияют и что важно осознать.',
+          amount: 199,
+          type: 'ai_5',
+          name: 'Глубокий расклад на 5 карт',
+          cards: '5 карт'
+        },
+        {
+          title: '✧ Полная картина ситуации',
+          description: 'Семь карт дадут подробный разбор скрытых мотивов, препятствий, возможностей и направлений развития.',
+          amount: 299,
+          type: 'ai_7',
+          name: 'Расширенный расклад на 7 карт',
+          cards: '7 карт'
+        }
+      ];
+
+      tariffs.forEach(tariff => {
+        const item = document.createElement('div');
+        item.style.cssText = `
+          margin-top:8px;
+          border:1px solid rgba(185,154,91,.38);
+          border-radius:10px;
+          overflow:hidden;
+          background:#FFFEF8;
+        `;
+
+        const title = document.createElement('button');
+        title.type = 'button';
+        title.textContent = tariff.title;
+        title.style.cssText = `
+          display:block;
+          width:100%;
+          padding:13px 14px;
+          border:0;
+          background:transparent;
+          color:#29252A;
+          font-family:inherit;
+          font-size:14px;
+          font-weight:600;
+          text-align:left;
+          cursor:pointer;
+        `;
+
+        const details = document.createElement('div');
+        details.className = 'tariff-details';
+        details.style.cssText = `
+          display:none;
+          padding:0 13px 13px;
+        `;
+
+        const description = document.createElement('p');
+        description.textContent = tariff.description;
+        description.style.cssText = `
+          margin:0 0 12px;
+          color:#77717A;
+          font-size:13px;
+          line-height:1.5;
+        `;
+
+        const bottom = document.createElement('div');
+        bottom.style.cssText = `
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          gap:8px;
+        `;
+
+        const price = document.createElement('div');
+        price.innerHTML = `
+          <div style="font-size:18px;font-weight:600;color:#29252A;">
+            ${tariff.amount} ₽
+          </div>
+          <div style="font-size:11px;color:#77717A;">
+            ${tariff.cards}
+          </div>
+        `;
+
+        const choose = document.createElement('button');
+        choose.type = 'button';
+        choose.textContent = 'Выбрать расклад';
+        choose.style.cssText = `
+          padding:10px 13px;
+          border:1px solid rgba(185,154,91,.6);
+          border-radius:8px;
+          background:rgba(185,154,91,.08);
+          color:#29252A;
+          font-family:inherit;
+          font-size:12px;
+          cursor:pointer;
+        `;
+
+        choose.onclick = () => {
+          const question = input ? input.value.trim() : '';
+
+          if (!question) {
+            showMessage(aiMessage, 'Сначала напиши свой вопрос.', true);
+            if (input) input.focus();
+            return;
+          }
+
+          localStorage.setItem('pendingDeeperQuestion', question);
+          localStorage.setItem('pendingSpreadType', tariff.type);
+
+          window.openPaymentForm(
+            tariff.name,
+            tariff.amount,
+            tariff.type
+          );
+        };
+
+        title.onclick = () => {
+          const wasOpen = details.style.display === 'block';
+
+          tariffsBox.querySelectorAll('.tariff-details').forEach(el => {
+            el.style.display = 'none';
+          });
+
+          if (!wasOpen) {
+            details.style.display = 'block';
+          }
+        };
+
+        bottom.appendChild(price);
+        bottom.appendChild(choose);
+        details.appendChild(description);
+        details.appendChild(bottom);
+
+        item.appendChild(title);
+        item.appendChild(details);
+        tariffsBox.appendChild(item);
+      });
+
+    } else {
+      const freeButton = document.createElement('button');
+
+      freeButton.type = 'button';
+      freeButton.textContent = 'Получить бесплатный расклад';
+      freeButton.style.cssText = `
         display:block;
         width:100%;
-        padding:13px 14px;
-        border:0;
-        background:transparent;
-        color:#29252A;
-        font-family:inherit;
+        padding:14px;
+        border:1px solid #B99A5B;
+        border-radius:9px;
+        background:#B99A5B;
+        color:#fff;
         font-size:14px;
         font-weight:600;
-        text-align:left;
         cursor:pointer;
       `;
 
-      const details = document.createElement('div');
-      details.style.cssText = `
-        display:none;
-        padding:0 13px 13px;
-      `;
-
-      const description = document.createElement('p');
-      description.textContent = tariff.description;
-      description.style.cssText = `
-        margin:0 0 12px;
-        color:#77717A;
-        font-size:13px;
-        line-height:1.5;
-      `;
-
-      const bottom = document.createElement('div');
-      bottom.style.cssText = `
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:8px;
-      `;
-
-      const price = document.createElement('div');
-      price.innerHTML = `
-        <div style="font-size:18px;font-weight:600;color:#29252A;">
-          ${tariff.amount} ₽
-        </div>
-        <div style="font-size:11px;color:#77717A;">
-          ${tariff.cards}
-        </div>
-      `;
-
-      const choose = document.createElement('button');
-      choose.type = 'button';
-      choose.textContent = 'Выбрать расклад';
-      choose.style.cssText = `
-        padding:10px 13px;
-        border:1px solid rgba(185,154,91,.6);
-        border-radius:8px;
-        background:rgba(185,154,91,.08);
-        color:#29252A;
-        font-family:inherit;
-        font-size:12px;
-        cursor:pointer;
-      `;
-
-      choose.onclick = () => {
+      freeButton.onclick = async () => {
         const question = input ? input.value.trim() : '';
 
         if (!question) {
@@ -2608,81 +2685,26 @@ if (tariffsBox) {
           return;
         }
 
-        localStorage.setItem('pendingDeeperQuestion', question);
+        freeButton.disabled = true;
+        freeButton.textContent = 'Карты раскладываются…';
 
-        window.openPaymentForm(
-          tariff.name,
-          tariff.amount,
-          tariff.type
-        );
+        await requestTarot(question, false);
       };
 
-      title.onclick = () => {
-        const wasOpen = details.style.display === 'block';
-
-        tariffsBox.querySelectorAll('.tariff-details').forEach(el => {
-          el.style.display = 'none';
-        });
-
-        if (!wasOpen) {
-          details.style.display = 'block';
-        }
-      };
-
-      details.className = 'tariff-details';
-      bottom.appendChild(price);
-      bottom.appendChild(choose);
-      details.appendChild(description);
-      details.appendChild(bottom);
-
-
-      item.appendChild(title);
-      item.appendChild(details);
-      tariffsBox.appendChild(item);
-    });
-
-  } else {
-    const freeButton = document.createElement('button');
-
-    freeButton.type = 'button';
-    freeButton.textContent = 'Получить бесплатный расклад';
-
-    freeButton.style.cssText = `
-      display:block;
-      width:100%;
-      padding:14px;
-      border:1px solid #B99A5B;
-      border-radius:9px;
-      background:#B99A5B;
-      color:#fff;
-      font-size:14px;
-      font-weight:600;
-      cursor:pointer;
-    `;
-
-    freeButton.onclick = async () => {
-      const question = input ? input.value.trim() : '';
-
-      if (!question) {
-        showMessage(aiMessage, 'Сначала напиши свой вопрос.', true);
-        if (input) input.focus();
-        return;
-      }
-
-      freeButton.disabled = true;
-      freeButton.textContent = 'Карты раскладываются…';
-
-      await requestTarot(question, false);
-    };
-
-    tariffsBox.appendChild(freeButton);
+      tariffsBox.appendChild(freeButton);
+    }
   }
 
   setTimeout(() => {
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    panel.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
     if (input) input.focus();
   }, 350);
 }
+
 
 
 function selectPack(packageName, questions, spreadType) {
@@ -3802,8 +3824,8 @@ aiAnswer.innerHTML = `
     }
 
     // Показываем платное продолжение после бесплатного ответа
-    if (!isPaidContinuation) {
-      const panel = document.getElementById('paid-continuation-panel');
+if (!isPaidContinuation && freeType !== 'friday') {
+     const panel = document.getElementById('paid-continuation-panel');
       const paidInput = document.getElementById('paid-question');
       const tariffsBox = document.getElementById('paid-tariffs');
 
