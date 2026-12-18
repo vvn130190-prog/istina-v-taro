@@ -1365,6 +1365,8 @@ onclick="openCustomQuestionForm()"
   color:#81786C;
   font-size:11px;
 ">Скоро здесь можно будет задать бесплатный вопрос.</div>
+
+<div id="friday-free-result" style="margin-top:20px;text-align:left;"></div>
 </div>
    
 <div id="paid-continuation-panel" style="
@@ -2457,9 +2459,15 @@ function openFridayQuestion() {
         localStorage.getItem('fridayFreeQuestion') === currentFriday;
 
       if (completed) {
-        if (note) note.textContent = 'Твой пятничный расклад готов ✧';
-        if (input) input.value = '';
-      }
+  if (note) note.textContent = 'Твой пятничный расклад готов ✧';
+  if (input) input.value = '';
+
+  if (button) {
+    button.textContent = 'Бонус использован ✧';
+    button.disabled = true;
+    button.style.opacity = '0.55';
+  }
+}
 
       if (button) {
         button.disabled = completed;
@@ -2472,6 +2480,25 @@ function initFridayBonus() {
   const note = document.getElementById('friday-free-note');
 
   if (!button) return;
+   const fridayResult = document.getElementById('friday-free-result');
+const readings = JSON.parse(localStorage.getItem('myReadings') || '[]');
+const todayFriday = getCurrentFridayKey();
+
+const fridayReading = readings.find(item =>
+  item &&
+  item.spreadType === 'friday' &&
+  item.date &&
+  item.answer
+);
+
+if (fridayReading && fridayResult) {
+  fridayResult.innerHTML = `
+    <div class="tarot-block">
+      <p class="answer-text">${formatTarotText(fridayReading.answer)}</p>
+    </div>
+  `;
+  fridayResult.style.display = 'block';
+}
 
   const available =
     isFridayInMoscow() &&
@@ -3841,6 +3868,18 @@ aiAnswer.innerHTML = `
 
 
       aiAnswer.classList.add('visible');
+       if (freeType === 'friday') {
+  const fridayResult = document.getElementById('friday-free-result');
+
+  if (fridayResult) {
+    fridayResult.innerHTML = aiAnswer.innerHTML;
+    fridayResult.style.display = 'block';
+    fridayResult.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+}
     }
 
     // Показываем платное продолжение после бесплатного ответа
@@ -3964,7 +4003,7 @@ const saved = saveReading(
   question,
   answer,
   data.cards || [],
-  data.spreadType || ''
+  freeType === 'friday' ? 'friday' : (data.spreadType || '')
 );
 
 if (!saved) {
