@@ -4095,6 +4095,14 @@ const saved = saveReading(
 if (!saved) {
   throw new Error('Не удалось сохранить расклад. Попробуй ещё раз.');
 }
+     if (!isPaidContinuation && freeType && readingsList) {
+  loadReadings();
+
+  readingsList.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
 if (typeof ym === 'function' && !isPaidContinuation) {
   if (freeType === 'first') {
     ym(114362542, 'reachGoal', 'first_free_success');
