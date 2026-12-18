@@ -2484,13 +2484,23 @@ function initFridayBonus() {
 const readings = JSON.parse(localStorage.getItem('myReadings') || '[]');
 const todayFriday = getCurrentFridayKey();
 
-const fridayReading = readings.find(item =>
-  item &&
-  item.spreadType === 'friday' &&
-  item.date &&
-  item.answer &&
-  new Date(item.date).toISOString().slice(0, 10) === todayFriday
-);
+const fridayReading = readings.find(item => {
+  if (
+    !item ||
+    item.spreadType !== 'friday' ||
+    !item.date ||
+    !item.answer
+  ) return false;
+
+  const readingDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Moscow',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date(item.date));
+
+  return readingDate === todayFriday;
+});
 
 if (fridayReading && fridayResult) {
   fridayResult.innerHTML = `
@@ -3725,13 +3735,6 @@ list.push(reading);
     console.error('Не удалось сохранить расклад:', e);
     return false;
   }
-}
-
-  try {
-    localStorage.setItem('myReadings', JSON.stringify(list));
-  } catch (e) {}
-
-  loadReadings();
 }
  const cardImages = {
             'Шут': '00_Fool.jpg', 'Маг': '01_Magician.jpg', 'Верховная Жрица': '02_High_Priestess.jpg',
