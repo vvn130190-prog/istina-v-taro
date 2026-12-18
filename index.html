@@ -2488,7 +2488,8 @@ const fridayReading = readings.find(item =>
   item &&
   item.spreadType === 'friday' &&
   item.date &&
-  item.answer
+  item.answer &&
+  new Date(item.date).toISOString().slice(0, 10) === todayFriday
 );
 
 if (fridayReading && fridayResult) {
