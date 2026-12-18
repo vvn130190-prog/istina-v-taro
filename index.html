@@ -2511,12 +2511,50 @@ if (tariffsBox) {
       details.appendChild(description);
       details.appendChild(bottom);
 
+
       item.appendChild(title);
       item.appendChild(details);
       tariffsBox.appendChild(item);
     });
+
+  } else {
+    const freeButton = document.createElement('button');
+
+    freeButton.type = 'button';
+    freeButton.textContent = 'Получить бесплатный расклад';
+
+    freeButton.style.cssText = `
+      display:block;
+      width:100%;
+      padding:14px;
+      border:1px solid #B99A5B;
+      border-radius:9px;
+      background:#B99A5B;
+      color:#fff;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+    `;
+
+    freeButton.onclick = async () => {
+      const question = input ? input.value.trim() : '';
+
+      if (!question) {
+        showMessage(aiMessage, 'Сначала напиши свой вопрос.', true);
+        if (input) input.focus();
+        return;
+      }
+
+      freeButton.disabled = true;
+      freeButton.textContent = 'Карты раскладываются…';
+
+      await requestTarot(question, false);
+    };
+
+    tariffsBox.appendChild(freeButton);
   }
 }
+
 
 
   setTimeout(() => {
