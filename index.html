@@ -3666,19 +3666,38 @@ ${cardsHtml}
 
 
 function saveReading(question, answer, cards = [], spreadType = '') {
+  if (!answer || typeof answer !== 'string') {
+    console.error('Расклад не сохранён: отсутствует ответ.');
+    return false;
+  }
+
   let list = [];
 
   try {
     list = JSON.parse(localStorage.getItem('myReadings')) || [];
-  } catch (e) {}
+  } catch (e) {
+    list = [];
+  }
 
-  list.push({
-    date: new Date().toLocaleString('ru-RU'),
-    question,
+  const reading = {
+    id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+    date: new Date().toISOString(),
+    question: question || '',
     answer,
-    cards,
-    spreadType
-  });
+    cards: Array.isArray(cards) ? cards : [],
+    spreadType: spreadType || ''
+  };
+
+list.push(reading);
+  try {
+    localStorage.setItem('myReadings', JSON.stringify(list));
+    loadReadings();
+    return true;
+  } catch (e) {
+    console.error('Не удалось сохранить расклад:', e);
+    return false;
+  }
+}
 
   try {
     localStorage.setItem('myReadings', JSON.stringify(list));
