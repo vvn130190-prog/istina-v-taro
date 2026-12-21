@@ -1,6 +1,4 @@
-
 import { Redis } from '@upstash/redis';
-import { randomUUID } from 'crypto';
 
 const redis = new Redis({
   url: process.env.KV_REST_API_URL,
@@ -9,148 +7,144 @@ const redis = new Redis({
 
 const SPREAD_PRICES = {
   single: 99,
-  ai_3: 99,
-  ai_5: 199,
-  ai_7: 299,
-  love_year: 99,
-  custom_question: 99,
-  deeper: 299,
-  relationship_8: 299,
-  year_2027: 399,
-  leave_2026: 299,
+  love_pack: 99,
+  money_pack: 99,
+  my_path_pack: 99,
+  choices_pack: 99,
+  followup: 99,
   compatibility: 199,
-  my_path_pack: 399,
-  choices_pack: 399,
-  life_navigator: 349,
   life_code: 199,
+  leave_2026: 299,
+  wallpaper_love: 299,
+  wallpaper_money: 299,
+  life_navigator: 349,
+  year_2027: 399,
+  club_month: 790
+};
+
+const SPREAD_NAMES = {
+  single: 'Персональный расклад Таро',
+  love_pack: 'Расклад: Любовь и отношения',
+  money_pack: 'Расклад: Деньги и реализация',
+  my_path_pack: 'Расклад: Мой новый этап',
+  choices_pack: 'Расклад: Выбор пути',
+  followup: 'Уточняющий вопрос по раскладу',
+  compatibility: 'Совместимость по датам рождения',
+  life_code: 'Твой жизненный код',
+  leave_2026: 'Что оставить в 2026 году',
+  wallpaper_love: 'Персональная арт-заставка: Гармония в любви',
+  wallpaper_money: 'Персональная арт-заставка: Магнит финансов',
+  life_navigator: 'Твой навигатор по жизни',
+  year_2027: 'Большой прогноз на 2027 год (7 сфер)',
+  club_month: 'Подписка: Клуб Истина в Таро (30 дней)'
 };
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Используй POST-запрос.' });
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-  const {
-    amount,
-    question,
-    spreadType = 'single',
-    questions = [],
-    birthDate1,
-    birthDate2,
-    birthDate
-  } = req.body || {};
+    const {
+      spreadType = 'single',
+      question = '',
+      birthDate = '',
+      partnerBirthDate = '',
+      userEmail = '',
+      arcanName = ''
+    } = req.body;
 
-    const expectedAmount = SPREAD_PRICES[spreadType];
-
-    if (!expectedAmount) {
-      return res.status(400).json({ error: 'Неизвестный тип расклада.' });
+    const amount = SPREAD_PRICES[spreadType];
+    if (!amount) {
+      return res.status(400).json({ error: 'Неизвестный тип услуги' });
     }
 
-    if (Number(amount) !== expectedAmount) {
-      return res.status(400).json({ error: 'Стоимость расклада не совпадает.' });
-    }
+    const orderId = `tarot_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    const description = SPREAD_NAMES[spreadType] || 'Информационная услуга Истина в Таро';
 
-    const isPack = spreadType === 'my_path_pack' ||
-                   spreadType === 'choices_pack';
+    const authString = Buffer.from(
+      `${process.env.YOOKASSA_SHOP_ID}:${process.env.YOOKASSA_SECRET_KEY}`
+    ).toString('base64');
 
-    if (isPack) {
-      if (!Array.isArray(questions) || questions.length !== 5 ||
-          questions.some(q => typeof q !== 'string' || !q.trim())) {
-        return res.status(400).json({
-          error: 'Для пакета необходимо передать все пять вопросов.'
-        });
+    const paymentPayload = {
+      amount: {
+        value: amount.toFixed(2),
+        currency: 'RUB'
+      },
+      confirmation: {
+        type: 'embedded'
+      },
+      capture: true,
+      description: `${description} (${orderId})`,
+      metadata: {
+        orderId,
+        spreadType,
+        userEmail
       }
-    } else if (!question || typeof question !== 'string' || !question.trim()) {
-      return res.status(400).json({
-        error: 'Пожалуйста, напишите ваш вопрос перед оплатой!'
-      });
+    };
+
+    if (userEmail) {
+      paymentPayload.receipt = {
+        customer: { email: userEmail },
+        items: [
+          {
+            description: description.substring(0, 128),
+            quantity: '1.00',
+            amount: {
+              value: amount.toFixed(2),
+              currency: 'RUB'
+            },
+            vat_code: 1,
+            payment_mode: 'full_payment',
+            payment_subject: 'service'
+          }
+        ]
+      };
     }
 
-    if (spreadType === 'compatibility' && (!birthDate1 || !birthDate2)) {
-      return res.status(400).json({
-        error: 'Для совместимости укажите даты рождения обоих людей.'
-      });
-    }
-
-    const shopId = process.env.YOOKASSA_SHOP_ID;
-    const secretKey = process.env.YOOKASSA_SECRET_KEY;
-
-    if (!shopId || !secretKey) {
-      return res.status(500).json({ error: 'Не настроены ключи ЮKassa.' });
-    }
-
-    const idempotenceKey = randomUUID();
-
-    const response = await fetch('https://api.yookassa.ru/v3/payments', {
+    const ykResponse = await fetch('https://yookassa.ru', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Idempotence-Key': idempotenceKey,
-        'Authorization': 'Basic ' +
-          Buffer.from(shopId + ':' + secretKey).toString('base64')
+        'Idempotence-Key': orderId,
+        'Authorization': `Basic ${authString}`
       },
-      body: JSON.stringify({
-        amount: {
-          value: expectedAmount.toFixed(2),
-          currency: 'RUB'
-        },
-        capture: true,
-        confirmation: { type: 'embedded' },
-        description: 'Расклад Таро — ' + spreadType
-      })
+      body: JSON.stringify(paymentPayload)
     });
 
-    const data = await response.json();
+    const paymentData = await ykResponse.json();
 
-console.log('ЮKassa:', {
-  id: data.id,
-  status: data.status,
-  confirmation_type: data.confirmation?.type,
-  token_received: Boolean(data.confirmation?.confirmation_token)
-});
-
-if (!response.ok) {
-  console.error('Ошибка ЮKassa:', data);
-  return res.status(response.status).json({
-    error: data.description || 'Ошибка ЮKassa.'
-  });
-}
-
-    const order = {
-      question: question || '',
-      questions: isPack ? questions : [],
-      spreadType,
-      amount: expectedAmount,
-      birthDate1: birthDate1 || '',
-      birthDate2: birthDate2 || '',
-      birthDate: birthDate || '',
-      name: 'Клиент',
-      contact: 'Не указано',
-      createdAt: new Date().toISOString()
-    };
+    if (!ykResponse.ok) {
+      console.error('YooKassa error:', paymentData);
+      return res.status(500).json({ error: 'Ошибка создания платежа в ЮKassa' });
+    }
 
     await redis.set(
-      `order:${data.id}`,
-      JSON.stringify(order),
-      { ex: 86400 }
+      `order:${orderId}`,
+      JSON.stringify({
+        orderId,
+        paymentId: paymentData.id,
+        status: 'pending',
+        spreadType,
+        amount,
+        question,
+        birthDate,
+        partnerBirthDate,
+        userEmail,
+        arcanName,
+        createdAt: new Date().toISOString()
+      }),
+      { ex: 60 * 60 * 24 * 7 }
     );
 
     return res.status(200).json({
-      confirmation_token: data.confirmation.confirmation_token,
-      payment_id: data.id
+      orderId,
+      paymentId: paymentData.id,
+      confirmation_token: paymentData.confirmation?.confirmation_token,
+      amount
     });
-
-  } catch (error) {
-    console.error('Ошибка создания платежа:', error);
-    return res.status(500).json({
-      error: 'Внутренняя ошибка сервера: ' + error.message
-    });
+  } catch (err) {
+    console.error('Create payment error:', err);
+    return res.status(500).json({ error: 'Внутренняя ошибка сервера при создании платежа' });
   }
 }
