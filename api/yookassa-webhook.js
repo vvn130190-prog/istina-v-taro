@@ -887,9 +887,13 @@ maxTokens: isPack || order.spreadType === 'year_2027' ? 4500 : 3000
       throw new Error('Не удалось получить ответ от YandexGPT.');
     }
 
-    const aiAnswer =
-      aiData.result?.alternatives?.[0]?.message?.text ||
-      'Не удалось получить ответ. Пожалуйста, обратитесь в поддержку.';
+   const aiAnswer =
+  aiData.result?.alternatives?.[0]?.message?.text?.trim();
+
+if (!aiAnswer) {
+  console.error('YandexGPT вернул пустой ответ:', aiData);
+  throw new Error('YandexGPT вернул пустой ответ.');
+}
 
    // СОХРАНЯЕМ ГОТОВЫЙ РАСКЛАД
 await redis.set(
