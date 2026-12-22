@@ -839,7 +839,32 @@ export default async function handler(req, res) {
         throw new Error('Дата рождения отсутствует или указана неверно.');
       }
     }
+// ПРОВЕРКА ДАТ ДЛЯ СОВМЕСТИМОСТИ
+if (order.spreadType === 'compatibility') {
+  const isValidDate = (value) => {
+    if (
+      typeof value !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+      return false;
+    }
 
+    const date = new Date(`${value}T00:00:00.000Z`);
+
+    return (
+      !isNaN(date.getTime()) &&
+      date.toISOString().slice(0, 10) === value &&
+      date <= new Date()
+    );
+  };
+
+  if (
+    !isValidDate(order.birthDate) ||
+    !isValidDate(order.partnerBirthDate)
+  ) {
+    throw new Error('Для совместимости необходимо указать две корректные даты рождения.');
+  }
+}
     // ПОДГОТОВКА КАРТ
     const positions = getPositions(
       order.spreadType || 'single',
