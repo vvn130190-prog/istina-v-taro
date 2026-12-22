@@ -449,8 +449,8 @@ ${cards.map((c, i) => `${i + 1}. ${c.position}: ${c.name}`).join('\n')}
   if (order.spreadType === 'compatibility') {
     return `Проведи разбор совместимости двух людей по датам рождения.
 
-Первая дата: ${order.birthDate1}
-Вторая дата: ${order.birthDate2}
+Первая дата рождения: ${order.birthDate}
+Вторая дата рождения: ${order.partnerBirthDate}
 
 Выпавшие карты:
 ${cards.map((c, i) => `${i + 1}. ${c.position}: ${c.name}`).join('\n')}
