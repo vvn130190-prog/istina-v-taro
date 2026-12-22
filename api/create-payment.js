@@ -102,7 +102,7 @@ export default async function handler(req, res) {
       };
     }
 
-    const ykResponse = await fetch('https://yookassa.ru', {
+    const ykResponse = await fetch('https://api.yookassa.ru/v3/payments', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
