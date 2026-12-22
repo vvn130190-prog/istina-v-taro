@@ -644,51 +644,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // Проверяем, не готов ли расклад уже
-    const existingResult = await redis.get(`result:${paymentId}`);
-
-    if (existingResult) {
-      return res.status(200).json({
-        status: 'already_processed'
-      });
-    }
-
-    // Атомарная блокировка от повторной генерации
-    lockKey = `processing:${paymentId}`;
-    lockToken = randomUUID();
-
-    const lock = await redis.set(
-      lockKey,
-      lockToken,
-      { nx: true, ex: 600 }
-    );
-
-    if (!lock) {
-      // Просим ЮKassa повторить уведомление позже
-      return res.status(500).json({
-        error: 'Платёж уже обрабатывается. Повторите уведомление позже.'
-      });
-    }
-
-    // Получаем заказ
-    const orderData = await redis.get(`order:${paymentId}`);
-
-    if (!orderData) {
-      console.error('Заказ не найден:', paymentId);
-
-      await releaseLock(lockKey, lockToken);
-      lockKey = null;
-      lockToken = null;
-
-      return res.status(500).json({
-        error: 'Заказ пока не найден. Необходимо повторить обработку.'
-      });
-    }
-
-    const order = typeof orderData === 'string'
-      ? JSON.parse(orderData)
-      : orderData;
-
+   
     // НЕЗАВИСИМАЯ ПРОВЕРКА ПЛАТЕЖА ЧЕРЕЗ ЮKASSA
     const shopId = process.env.YOOKASSA_SHOP_ID;
     const secretKey = process.env.YOOKASSA_SECRET_KEY;
@@ -725,6 +681,55 @@ export default async function handler(req, res) {
       throw new Error('ЮKassa не подтвердила успешную оплату.');
     }
 
+    // Получаем настоящий номер заказа из подтверждённых данных ЮKassa
+    const orderId = paymentData.metadata?.orderId;
+
+    if (!orderId) {
+      throw new Error('В платеже отсутствует номер заказа.');
+    }
+
+    // Проверяем, не готов ли расклад уже
+    const existingResult = await redis.get(`result:${orderId}`);
+
+    if (existingResult) {
+      return res.status(200).json({
+        status: 'already_processed'
+      });
+    }
+
+    // Блокировка повторной генерации
+    lockKey = `processing:${orderId}`;
+    lockToken = randomUUID();
+
+    const lock = await redis.set(
+      lockKey,
+      lockToken,
+      { nx: true, ex: 600 }
+    );
+
+    if (!lock) {
+      return res.status(500).json({
+        error: 'Платёж уже обрабатывается. Повторите уведомление позже.'
+      });
+    }
+
+    // Получаем заказ по orderId
+    const orderData = await redis.get(`order:${orderId}`);
+
+    if (!orderData) {
+      throw new Error('Заказ не найден: ' + orderId);
+    }
+
+    const order = typeof orderData === 'string'
+      ? JSON.parse(orderData)
+      : orderData;
+
+    // Проверяем, что платёж принадлежит именно этому заказу
+    if (order.paymentId !== paymentId) {
+      throw new Error('ID платежа не совпадает с заказом.');
+    }
+
+    // Проверяем сумму и валюту
     const amount = Number(paymentData.amount?.value || 0);
 
     if (
@@ -886,18 +891,18 @@ maxTokens: isPack || order.spreadType === 'year_2027' ? 4500 : 3000
       aiData.result?.alternatives?.[0]?.message?.text ||
       'Не удалось получить ответ. Пожалуйста, обратитесь в поддержку.';
 
-    // СОХРАНЯЕМ ГОТОВЫЙ РАСКЛАД
-    await redis.set(
-      `result:${paymentId}`,
-      JSON.stringify({
-        status: 'success',
-        answer: aiAnswer,
-        cards,
-        spreadType: order.spreadType || 'single',
-        followups: []
-      }),
-      { ex: 86400 }
-    );
+   // СОХРАНЯЕМ ГОТОВЫЙ РАСКЛАД
+await redis.set(
+  `result:${orderId}`,
+  JSON.stringify({
+    status: 'success',
+    answer: aiAnswer,
+    cards,
+    spreadType: order.spreadType || 'single',
+    followups: []
+  }),
+  { ex: 86400 }
+);
 
     console.log('Расклад готов:', paymentId, order.spreadType);
 
