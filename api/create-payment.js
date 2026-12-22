@@ -46,13 +46,14 @@ export default async function handler(req, res) {
 
   try {
     const {
-      spreadType = 'single',
-      question = '',
-      birthDate = '',
-      partnerBirthDate = '',
-      userEmail = '',
-      arcanName = ''
-    } = req.body;
+  spreadType = 'single',
+  question = '',
+  questions = [],
+  birthDate = '',
+  partnerBirthDate = '',
+  userEmail = '',
+  arcanName = ''
+} = req.body;
 
     const amount = SPREAD_PRICES[spreadType];
     if (!amount) {
@@ -119,23 +120,26 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Ошибка создания платежа в ЮKassa' });
     }
 
-    await redis.set(
-      `order:${orderId}`,
-      JSON.stringify({
-        orderId,
-        paymentId: paymentData.id,
-        status: 'pending',
-        spreadType,
-        amount,
-        question,
-        birthDate,
-        partnerBirthDate,
-        userEmail,
-        arcanName,
-        createdAt: new Date().toISOString()
-      }),
-      { ex: 60 * 60 * 24 * 7 }
-    );
+   await redis.set(
+  `order:${orderId}`,
+  JSON.stringify({
+    orderId,
+    paymentId: paymentData.id,
+    status: 'pending',
+    spreadType,
+    amount,
+    question,
+    questions: Array.isArray(questions) ? questions : [],
+    birthDate,
+    birthDate1: birthDate,
+    birthDate2: partnerBirthDate,
+    partnerBirthDate,
+    userEmail,
+    arcanName,
+    createdAt: new Date().toISOString()
+  }),
+  { ex: 60 * 60 * 24 * 7 }
+);
 
     return res.status(200).json({
       orderId,
