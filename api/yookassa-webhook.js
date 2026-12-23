@@ -230,6 +230,53 @@ function createBirthDateCards(order) {
   }));
 }
 
+// РАСЧЁТ ТРЁХ АРКАНОВ СОВМЕСТИМОСТИ
+function createCompatibilityCards(order) {
+  const [year1, month1, day1] = order.birthDate.split('-').map(Number);
+  const [year2, month2, day2] = order.partnerBirthDate.split('-').map(Number);
+
+  // Общая энергия дня рождения
+  const dayArcana = calculateArcana(day1 + day2);
+
+  // Общая энергия месяца рождения
+  const monthArcana = calculateArcana(month1 + month2);
+
+  // Индивидуальная энергия года каждого партнёра
+  const yearSum1 = String(year1).split('').reduce(
+    (sum, digit) => sum + Number(digit),
+    0
+  );
+
+  const yearSum2 = String(year2).split('').reduce(
+    (sum, digit) => sum + Number(digit),
+    0
+  );
+
+  const yearArcana1 = calculateArcana(yearSum1);
+  const yearArcana2 = calculateArcana(yearSum2);
+
+  // Общая энергия года пары
+  const yearArcana = calculateArcana(
+    yearArcana1 + yearArcana2
+  );
+
+  const arcanaNumbers = [
+    dayArcana,
+    monthArcana,
+    yearArcana
+  ];
+
+  const positions = [
+    'Общий Аркан дня рождения пары',
+    'Общий Аркан месяца рождения пары',
+    'Общий Аркан года рождения пары'
+  ];
+
+  return arcanaNumbers.map((number, index) => ({
+    position: positions[index],
+    name: DECK[number - 1]
+  }));
+}
 function makeInstructions(order, cards) {
     if (order.spreadType === 'love_pack') {
     return `
@@ -446,20 +493,38 @@ ${cards.map((c, i) => `${i + 1}. ${c.position}: ${c.name}`).join('\n')}
 Не представляй будущее как неизбежное.`;
   }
 
-  if (order.spreadType === 'compatibility') {
-    return `Проведи разбор совместимости двух людей по датам рождения.
+if (order.spreadType === 'compatibility') {
+  return `Проведи подробный авторский разбор совместимости двух людей по датам рождения.
 
 Первая дата рождения: ${order.birthDate}
 Вторая дата рождения: ${order.partnerBirthDate}
 
-Выпавшие карты:
+Для пары рассчитаны три общих Аркана:
+
 ${cards.map((c, i) => `${i + 1}. ${c.position}: ${c.name}`).join('\n')}
 
-Рассмотри характер взаимодействия, сильные стороны союза,
-возможные трудности, эмоциональную близость и перспективы.
-Свяжи карты между собой и дай общий вывод и совет.
-Не выдавай трактовку за неизбежный прогноз.`;
-  }
+Раскрой значение каждого Аркана:
+
+1. ОБЩИЙ АРКАН ДНЯ РОЖДЕНИЯ ПАРЫ
+Покажи, как люди проявляют себя рядом друг с другом, как взаимодействуют в повседневной жизни, что притягивает их друг к другу.
+
+2. ОБЩИЙ АРКАН МЕСЯЦА РОЖДЕНИЯ ПАРЫ
+Раскрой эмоциональную сторону союза: чувства, близость, взаимопонимание, потребности и то, что помогает людям чувствовать себя рядом комфортно.
+
+3. ОБЩИЙ АРКАН ГОДА РОЖДЕНИЯ ПАРЫ
+Покажи общие задачи и направления развития союза, его сильный потенциал, возможные точки роста и то, чему люди могут научиться друг у друга.
+
+После трактовки трёх Арканов сделай общий вывод:
+— в чём главная сила этого союза;
+— какие различия могут создавать напряжение;
+— что поможет сохранить близость и взаимопонимание;
+— какой совет дают Арканы этой паре.
+
+Не придумывай дополнительные карты и не изменяй рассчитанные Арканы.
+Не представляй трактовку как точное предсказание будущего или неизбежный сценарий отношений.
+
+Пиши тепло, бережно, содержательно и конкретно. Обращайся к читателю на «ты». Избегай категоричных суждений о людях и их отношениях.`;
+}
   if (order.spreadType === 'year_2027') {
     return `Ты проводишь большой авторский расклад Таро «Каким будет 2027 год?» по методике Виктории Нос.
 
@@ -871,16 +936,22 @@ if (order.spreadType === 'compatibility') {
       order.questions || []
     );
 
-    const cards = isBirthDateProduct
-      ? createBirthDateCards(order)
-      : drawCards(
-          ['ai_3', 'ai_5', 'ai_7'].includes(order.spreadType)
-            ? positions.slice(
-                0,
-                Number(order.spreadType.split('_')[1])
-              )
-            : positions
-        );
+   let cards;
+
+if (order.spreadType === 'compatibility') {
+  cards = createCompatibilityCards(order);
+} else if (isBirthDateProduct) {
+  cards = createBirthDateCards(order);
+} else {
+  cards = drawCards(
+    ['ai_3', 'ai_5', 'ai_7'].includes(order.spreadType)
+      ? positions.slice(
+          0,
+          Number(order.spreadType.split('_')[1])
+        )
+      : positions
+  );
+}
 
     const instructions = makeInstructions(order, cards);
 
