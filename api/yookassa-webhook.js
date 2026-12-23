@@ -850,6 +850,34 @@ export default async function handler(req, res) {
       ? JSON.parse(orderData)
       : orderData;
 
+    // === Обработка подписки Клуб ===
+if (order.spreadType === 'club_month') {
+  await redis.set(
+    `subscription:${order.userEmail || orderId}`,
+    JSON.stringify({
+      active: true,
+      startedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      orderId
+    }),
+    { ex: 60 * 60 * 24 * 35 }
+  );
+  await redis.set(
+    `result:${orderId}`,
+    JSON.stringify({
+      status: 'success',
+      answer: '✧ Подписка «Клуб Истина в Таро» активирована на 30 дней. Спасибо, что с нами!',
+      cards: [],
+      spreadType: 'club_month',
+      followups: []
+    }),
+    { ex: 86400 }
+  );
+  await releaseLock(lockKey, lockToken);
+  lockKey = null;
+  lockToken = null;
+  return res.status(200).json({ status: 'ok' });
+}
     // Проверяем, что платёж принадлежит именно этому заказу
     if (order.paymentId !== paymentId) {
       throw new Error('ID платежа не совпадает с заказом.');
