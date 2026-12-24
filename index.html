@@ -785,9 +785,9 @@ function drawCard(index) {
   document.getElementById('res-upsell-text').textContent = card.upsell;
   document.getElementById('res-upsell-btn').textContent = card.btn;
   document.getElementById('res-personal').textContent = calcPersonalArcana(dob);
-  document.getElementById('res-upsell-btn').onclick = function() {
-    openPaymentModal('Углублённый расклад · 99 ₽', card.arcana + ' · ' + card.upsell, 99, 'deeper', { question: card.upsell });
-  };
+ document.getElementById('res-upsell-btn').onclick = function() {
+  openPaymentModal('Углублённый расклад · 99 ₽', card.arcana + ' · ' + card.upsell, 99, 'single', { question: card.upsell });
+};
   saveToCabinet({ type: 'day_card', question: modeObj.badge + ' — ' + card.arcana, answer: card.text, date: new Date().toLocaleString('ru-RU') });
 }
 function resetDeck() {
@@ -1154,7 +1154,7 @@ function openDeeperPayment() {
     'Углублённый расклад · 99 ₽',
     'Разобрать ситуацию глубже',
     99,
-    'deeper',
+    'single',
     { question: 'Углубить расклад по выпавшей карте' }
   );
 }
