@@ -1029,8 +1029,8 @@ async function pollResult(orderId, attempt = 0) {
     const data = await resp.json();
 if (data.status === 'success') {
   closePaymentModal();
-  const isSubscription = (currentPayment && currentPayment.spreadType === 'club_month') || data.spreadType === 'club_month';
-  if (isSubscription) {
+const isSubscription = data.spreadType === 'club_month';
+   if (isSubscription) {
     try {
       localStorage.setItem('tarot_subscription', JSON.stringify({
         active: true,
@@ -1361,8 +1361,22 @@ document.addEventListener('click', function(e) {
   }
 });
 
- 
-   
+ /* ============================================================
+   ОБРАБОТКА ВОЗВРАТА С ОПЛАТЫ (return_url)
+============================================================ */
+(function handlePaymentReturn() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paid = params.get('paid');
+    const orderId = params.get('orderId');
+    if (paid === '1' && orderId) {
+      // Очищаем URL, чтобы не было повторной обработки
+      window.history.replaceState({}, '', window.location.pathname);
+      // Запускаем опрос результата
+      pollResult(orderId);
+    }
+  } catch (e) { console.error(e); }
+})();   
 </script>
 </body>
 </html>
