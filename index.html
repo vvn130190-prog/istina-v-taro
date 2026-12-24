@@ -1046,8 +1046,8 @@ async function pollResult(orderId, attempt = 0) {
     const data = await resp.json();
 if (data.status === 'success') {
   closePaymentModal();
-const isSubscription = data.spreadType === 'club_month';
-   if (isSubscription) {
+  const isSubscription = data.spreadType === 'club_month';
+  if (isSubscription) {
     try {
       localStorage.setItem('tarot_subscription', JSON.stringify({
         active: true,
@@ -1059,6 +1059,14 @@ const isSubscription = data.spreadType === 'club_month';
       return;
     } catch (e) {}
   }
+
+  // Для заставки — вызываем renderAIAnswer даже без answer
+  if (data.spreadType === 'wallpaper_love' || data.spreadType === 'wallpaper_money') {
+    if (currentPayment) currentPayment.spreadType = data.spreadType;
+    renderAIAnswer('', []);
+    return;
+  }
+
   if (data.answer) {
     renderAIAnswer(data.answer, data.cards || []);
   }
