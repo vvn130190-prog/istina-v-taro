@@ -640,8 +640,8 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
           <div class="sub-benefit">Скидка 20% на большие расклады</div>
           <div class="sub-benefit">Ранний доступ к новым функциям</div>
         </div>
-        <div class="sub-price">790 ₽ <old>990 ₽</old></div>
-        <div class="sub-note">Оплата через ЮKassa · Автопродление можно отключить</div>
+<div class="sub-price">390 ₽ <old>790 ₽</old></div>
+         <div class="sub-note">Оплата через ЮKassa · Автопродление можно отключить</div>
         <button class="btn-primary" style="margin-top:18px;" onclick="openSubscriptionPayment()">Оформить подписку ✧</button>
       </div>
     </div>
@@ -1159,7 +1159,7 @@ function calculateCabinetArcana() {
   saveToCabinet({ type: 'arcana', question: 'Мой личный Аркан (' + dob + ')', answer: `Аркан №${sum} · ${name}. ${desc}`, date: new Date().toLocaleString('ru-RU') });
 }
 function openSubscriptionPayment() {
-  openPaymentModal('Клуб «Истина в Таро» · 790 ₽', 'Подписка на 30 дней', 790, 'club_month', {});
+  openPaymentModal('Клуб «Истина в Таро» · 390 ₽', 'Подписка на 30 дней', 390, 'club_month', {});
 }
 function openDeeperPayment() {
   openPaymentModal(
