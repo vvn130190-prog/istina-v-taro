@@ -1027,9 +1027,8 @@ async function pollResult(orderId, attempt = 0) {
   try {
     const resp = await fetch('/api/check-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) });
     const data = await resp.json();
- if (data.status === 'success' && data.answer) {
+if (data.status === 'success') {
   closePaymentModal();
-  // Если это подписка — сохраняем в localStorage и показываем модалку
   const isSubscription = (currentPayment && currentPayment.spreadType === 'club_month') || data.spreadType === 'club_month';
   if (isSubscription) {
     try {
@@ -1039,12 +1038,13 @@ async function pollResult(orderId, attempt = 0) {
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
       }));
       checkSubscriptionStatus();
-      // Открываем модалку подтверждения
       document.getElementById('subscription-success-modal').classList.add('open');
       return;
     } catch (e) {}
   }
-  renderAIAnswer(data.answer, data.cards || []);
+  if (data.answer) {
+    renderAIAnswer(data.answer, data.cards || []);
+  }
   return;
 }
     if (attempt < 30) setTimeout(() => pollResult(orderId, attempt + 1), 2000);
