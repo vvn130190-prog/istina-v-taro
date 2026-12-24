@@ -931,6 +931,7 @@ function openPaymentModal(title, desc, amount, spreadType, extra) {
   document.getElementById('payment-widget').appendChild(btn);
 }
 function closePaymentModal() { document.getElementById('payment-modal').classList.remove('open'); }
+
 async function createPayment() {
   const btn = document.querySelector('#payment-widget button');
   if (btn) { btn.disabled = true; btn.textContent = 'Создаём платёж...'; }
@@ -964,50 +965,11 @@ async function createPayment() {
         document.getElementById('payment-status').textContent = 'Ошибка оплаты. Попробуйте снова.';
       }
     });
-    checkout.on('complete', function() {
-      document.getElementById('payment-status').textContent = 'Оплата прошла! Генерируем расклад...';
-      pollResult(data.orderId);
-    });
-  async function createPayment() {
-  const btn = document.querySelector('#payment-widget button');
-  if (btn) { btn.disabled = true; btn.textContent = 'Создаём платёж...'; }
-  document.getElementById('payment-status').textContent = '';
-  try {
-    const payload = {
-      spreadType: currentPayment.spreadType,
-      question: currentPayment.extra.question || currentPayment.desc || '',
-      birthDate: currentPayment.extra.birthDate || '',
-      partnerBirthDate: currentPayment.extra.partnerBirthDate || '',
-      userEmail: currentPayment.extra.userEmail || ''
-    };
-    const resp = await fetch('/api/create-payment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || 'Ошибка создания платежа');
-
-    const widgetContainer = document.getElementById('payment-widget');
-    widgetContainer.innerHTML = '<div id="yookassa-widget"></div>';
-
-    await new Promise(r => setTimeout(r, 100));
-
-    const checkout = new window.YooMoneyCheckoutWidget({
-      confirmation_token: data.confirmation_token,
-      return_url: window.location.origin + '?paid=1&orderId=' + encodeURIComponent(data.orderId),
-      error_callback: function(error) {
-        console.error('ЮKassa init error:', error);
-        document.getElementById('payment-status').textContent = 'Ошибка оплаты. Попробуйте снова.';
-      }
-    });
 
     checkout.on('complete', function() {
       document.getElementById('payment-status').textContent = 'Оплата прошла! Генерируем расклад...';
       pollResult(data.orderId);
     });
-
-    // ❌ Удалён checkout.on('error', ...) — такого события не существует
 
     checkout.render('yookassa-widget');
   } catch (e) {
@@ -1015,14 +977,7 @@ async function createPayment() {
     document.getElementById('payment-status').textContent = 'Не удалось создать платёж: ' + e.message;
     if (btn) { btn.disabled = false; btn.textContent = `Оплатить ${currentPayment.amount} ₽`; }
   }
-}
-    checkout.render('yookassa-widget');
-  } catch (e) {
-    console.error(e);
-    document.getElementById('payment-status').textContent = 'Не удалось создать платёж: ' + e.message;
-    if (btn) { btn.disabled = false; btn.textContent = `Оплатить ${currentPayment.amount} ₽`; }
-  }
-}
+} 
 async function pollResult(orderId, attempt = 0) {
   try {
     const resp = await fetch('/api/check-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) });
