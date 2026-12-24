@@ -1601,8 +1601,17 @@ function openWallpaperPayment() {
     ? 'Персональная арт-заставка: Гармония в любви'
     : 'Персональная арт-заставка: Магнит финансов';
 
-  const cardName = document.getElementById('res-title') ? document.getElementById('res-title').textContent : '';
+  // Берём дату рождения из поля Оракула
   const dob = document.getElementById('dob') ? document.getElementById('dob').value : '';
+
+  // Считаем личный Аркан по дате рождения
+  let cardName = '';
+  if (dob) {
+    const digits = dob.replace(/\D/g, '').split('').map(Number);
+    let sum = digits.reduce((a, b) => a + b, 0);
+    while (sum > 22) sum = String(sum).split('').map(Number).reduce((a, b) => a + b, 0);
+    cardName = DECK_NAMES[sum - 1] || DECK_NAMES[0];
+  }
 
   openPaymentModal(
     title + ' · 299 ₽',
