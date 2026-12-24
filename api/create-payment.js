@@ -19,7 +19,7 @@ const SPREAD_PRICES = {
   wallpaper_money: 299,
   life_navigator: 349,
   year_2027: 399,
-  club_month: 790
+  club_month: 390
 };
 
 const SPREAD_NAMES = {
