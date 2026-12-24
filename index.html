@@ -1507,17 +1507,8 @@ async function downloadPDF(text, cards, question) {
     const maxWidth = pageWidth - margin * 2;
     let y = 25;
 
-    // Загружаем шрифт PT Serif с кириллицей
-    const fontUrl = 'https://fonts.gstatic.com/s/ptserif/v18/EJRVQgYoZZY2vCFuvAFWzL-rUg.ttf';
-    const fontResponse = await fetch(fontUrl);
-    const fontBuffer = await fontResponse.arrayBuffer();
-    const fontBase64 = btoa(String.fromCharCode(...new Uint8Array(fontBuffer)));
-
-    doc.addFileToVFS('PT Serif.ttf', fontBase64);
-    doc.addFont('PT Serif.ttf', 'PTSerif', 'normal');
-
-    // Заголовок
-    doc.setFont('PTSerif', 'normal');
+    // Используем встроенный шрифт (без загрузки)
+doc.setFont('helvetica', 'normal');
     doc.setFontSize(18);
     doc.setTextColor(143, 111, 62);
     doc.text('✧ Истина в Таро', pageWidth / 2, y, { align: 'center' });
