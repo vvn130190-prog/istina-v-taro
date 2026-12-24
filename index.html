@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+   <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <meta name="google-site-verification" content="msfFF0w6Cv_So37jq_jHeI5iXJi4XZ4kzeR3XWMC9RY" />
 
@@ -1417,10 +1418,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-   /* ============================================================
-   PDF-СОХРАНЕНИЕ РАСКЛАДА
+ /* ============================================================
+   PDF-СОХРАНЕНИЕ РАСКЛАДА (с кириллицей)
 ============================================================ */
-function downloadPDF(text, cards, question) {
+async function downloadPDF(text, cards, question) {
   try {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -1429,26 +1430,32 @@ function downloadPDF(text, cards, question) {
     const maxWidth = pageWidth - margin * 2;
     let y = 25;
 
+    // Загружаем шрифт PT Serif с кириллицей
+    const fontUrl = 'https://fonts.gstatic.com/s/ptserif/v18/EJRVQgYoZZY2vCFuvAFWzL-rUg.ttf';
+    const fontResponse = await fetch(fontUrl);
+    const fontBuffer = await fontResponse.arrayBuffer();
+    const fontBase64 = btoa(String.fromCharCode(...new Uint8Array(fontBuffer)));
+
+    doc.addFileToVFS('PT Serif.ttf', fontBase64);
+    doc.addFont('PT Serif.ttf', 'PTSerif', 'normal');
+
     // Заголовок
-    doc.setFont('times', 'bold');
+    doc.setFont('PTSerif', 'normal');
     doc.setFontSize(18);
     doc.setTextColor(143, 111, 62);
     doc.text('✧ Истина в Таро', pageWidth / 2, y, { align: 'center' });
     y += 8;
     doc.setFontSize(11);
-    doc.setFont('times', 'normal');
     doc.setTextColor(110, 98, 84);
     doc.text('Авторская методика Виктории Нос', pageWidth / 2, y, { align: 'center' });
     y += 12;
 
     // Вопрос
     if (question) {
-      doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.setTextColor(143, 111, 62);
       doc.text('ВАШ ВОПРОС:', margin, y);
       y += 6;
-      doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
       doc.setTextColor(42, 33, 24);
       const qLines = doc.splitTextToSize(question, maxWidth);
@@ -1458,12 +1465,10 @@ function downloadPDF(text, cards, question) {
 
     // Карты
     if (cards && cards.length) {
-      doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.setTextColor(143, 111, 62);
       doc.text('ВЫПАВШИЕ КАРТЫ:', margin, y);
       y += 6;
-      doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(42, 33, 24);
       cards.forEach(c => {
@@ -1476,12 +1481,10 @@ function downloadPDF(text, cards, question) {
     }
 
     // Текст расклада
-    doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(143, 111, 62);
     doc.text('РАСКЛАД:', margin, y);
     y += 6;
-    doc.setFont('helvetica', 'normal');
     doc.setFontSize(11);
     doc.setTextColor(42, 33, 24);
     const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
