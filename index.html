@@ -1108,8 +1108,13 @@ function renderAIAnswer(text, cards) {
       </div>
     `;
     modal.classList.add('open');
-    saveToCabinet({ type: currentPayment.spreadType, question: currentPayment.desc, answer: 'Заставка: ' + cardName, cards: [], date: new Date().toLocaleString('ru-RU') });
-    return;
+saveToCabinet({
+  type: currentPayment.spreadType,
+  question: currentPayment.desc,
+  answer: 'Заставка: ' + cardName,
+  cards: [{ position: 'Твоя карта', name: cardName }],
+  date: new Date().toLocaleString('ru-RU')
+});return;
   }
    
   const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
