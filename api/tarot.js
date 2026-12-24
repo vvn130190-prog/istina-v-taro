@@ -195,7 +195,22 @@ ${question}
     if (!answer) {
       throw new Error('YandexGPT вернул пустой ответ.');
     }
+// Отправка в Google-таблицу
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwhT8r3aoKhvn82qpsdG4UwR9281oCWuyYV7Gdbl-SeZDarqDcnIkduvEhIJ-AZQTq3OA/exec';
 
+const formData = new URLSearchParams();
+formData.append('name', 'Клиент (бесплатно)');
+formData.append('contact', 'Не указано');
+formData.append('question', question);
+formData.append('package', isFree ? (freeType === 'friday' ? 'free_friday' : 'free_3') : 'single');
+formData.append('amount', '0');
+
+fetch(GOOGLE_SCRIPT_URL, {
+  method: 'POST',
+  body: formData
+}).catch(error => {
+  console.error('Ошибка отправки в таблицу:', error);
+});
    return res.status(200).json({
   answer,
   cards,
