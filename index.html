@@ -880,14 +880,22 @@ function openBirthDateForm(type) {
 function selectTopic(question, price, type) {
   if (type === 'compatibility') { openCompatibilityForm(); return; }
   if (type === 'life_code' || type === 'life_navigator') { openBirthDateForm(type); return; }
-  openPaymentModal(question, question, price, type || 'single', { question });
+  openPaymentModal('Оплата расклада', question, price, type || 'single', { question });
 }
 
 let currentPayment = null;
 function openPaymentModal(title, desc, amount, spreadType, extra) {
   currentPayment = { title, desc, amount, spreadType, extra: extra || {} };
   document.getElementById('payment-title').textContent = title;
-  document.getElementById('payment-desc').textContent = desc;
+  const descEl = document.getElementById('payment-desc');
+  if (desc && desc.length > 80) {
+    descEl.innerHTML = '<span style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-dark);margin-bottom:6px;">Ваш вопрос</span>' + escapeHtml(desc);
+    descEl.style.fontSize = '14px';
+    descEl.style.color = 'var(--text-main)';
+    descEl.style.lineHeight = '1.5';
+  } else {
+    descEl.textContent = desc;
+  }
   document.getElementById('payment-status').textContent = '';
   document.getElementById('payment-widget').innerHTML = '';
   document.getElementById('payment-modal').classList.add('open');
