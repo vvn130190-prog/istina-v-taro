@@ -1570,14 +1570,14 @@ async function downloadPDF(text, cards, question) {
         const y = 10 - i * (pageHeight - 20);
         doc.addImage(canvas.toDataURL('image/png'), 'PNG', 10, y, imgWidth, imgHeight);
       }
-    }
-
-    doc.save('rasklad-taro.pdf');
+       }
+        doc.save('rasklad-taro.pdf');
   } catch (e) {
     console.error('PDF error:', e);
     alert('Не удалось сохранить PDF: ' + e.message);
   }
 }
+
 /* ============================================================
    АРКАН-ЗАСТАВКА НА ТЕЛЕФОН (299 ₽)
 ============================================================ */
@@ -1709,6 +1709,7 @@ function getCardImage(name) {
   }
   return null;
 }
+   
 </script>
 </body>
 </html>
