@@ -67,6 +67,7 @@ h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", Times, serif; font
 a { text-decoration: none; color: inherit; }
 .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 
+   
 /* ============================================================
    ФОТО ПОД БЛОКАМИ С ЛЁГКОЙ ВУАЛЬЮ
    ============================================================ */
@@ -419,6 +420,27 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
   .nav-links { display: none; }
   .hero, #oracle, .demo-section, #catalog, .subscription-section, .cabinet-section, #reviews, footer { background-attachment: scroll !important; background-size: cover !important; }
 }
+
+   /* Аркан-заставка */
+#wallpaper-upsell {
+  background: linear-gradient(135deg, rgba(255,253,248,0.9), rgba(247,243,235,0.9));
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+#wallpaper-upsell .btn-small-gold {
+  padding: 8px 14px;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  #wallpaper-upsell {
+    padding: 10px 12px;
+  }
+  #wallpaper-upsell .btn-small-gold {
+    width: 100%;
+    justify-content: center;
+  }
+}
 </style>
 </head>
 
@@ -490,13 +512,24 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
             <span class="result-badge" id="res-badge">Карта дня</span>
           </div>
           <p class="result-text" id="res-text"></p>
-          <div class="result-upsell">
-            <p id="res-upsell-text">Хочешь разобрать твою ситуацию глубже?</p>
-            <div class="upsell-actions">
-              <button class="btn-small-gold" id="res-upsell-btn" onclick="openDeeperPayment()">Разобрать ситуацию глубже · 99 ₽</button>
-              <button class="btn-reset" onclick="resetDeck()">Вытянуть другую</button>
-            </div>
-          </div>
+         <div class="result-upsell" id="res-upsell-block">
+  <p id="res-upsell-text">Хочешь разобрать твою ситуацию глубже?</p>
+  <div class="upsell-actions">
+    <button class="btn-small-gold" id="res-upsell-btn" onclick="openDeeperPayment()">Разобрать ситуацию глубже · 99 ₽</button>
+    <button class="btn-reset" onclick="resetDeck()">Вытянуть другую</button>
+  </div>
+
+  <div id="wallpaper-upsell" style="display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);">
+    <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:6px;">✧ Закрепи удачу</div>
+    <div style="font-size:14px;color:var(--text-main);line-height:1.5;margin-bottom:10px;">
+      Персональная арт-заставка на телефон с твоей картой. Скачай и сохрани на весь месяц.
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button class="btn-small-gold" id="wallpaper-buy-btn" onclick="openWallpaperPayment()">Заставка на телефон · 299 ₽</button>
+      <span style="font-size:12px;color:var(--text-muted);">PDF / PNG · по дате рождения</span>
+    </div>
+  </div>
+</div>
         </div>
         <div class="oracle-footer-note">Бесплатно · Обновляется каждые 24 часа</div>
       </div>
@@ -821,6 +854,11 @@ function drawCard(index) {
   document.getElementById('res-text').textContent = card.text;
   document.getElementById('res-upsell-text').textContent = card.upsell;
   document.getElementById('res-upsell-btn').textContent = card.btn;
+   // Показываем блок заставки только в режимах «любовь» и «деньги»
+const wallpaperBlock = document.getElementById('wallpaper-upsell');
+if (wallpaperBlock) {
+  wallpaperBlock.style.display = (currentMode === 'love' || currentMode === 'money') ? 'block' : 'none';
+}
   document.getElementById('res-personal').textContent = calcPersonalArcana(dob);
  document.getElementById('res-upsell-btn').onclick = function() {
   openPaymentModal('Углублённый расклад · 99 ₽', card.arcana + ' · ' + card.upsell, 99, 'single', { question: card.upsell });
@@ -1040,11 +1078,20 @@ function renderAIAnswer(text, cards) {
 
   const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
   let html = '';
-  if (cards && cards.length) {
-    html += '<div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">';
-    cards.forEach(c => { html += `<span class="mini-card-pill">${c.position}: <strong>${c.name}</strong></span>`; });
-    html += '</div>';
-  }
+ if (cards && cards.length) {
+  html += '<div style="margin-bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;">';
+  cards.forEach(c => {
+    const img = c.image || '';
+    html += `
+      <div style="text-align:center;min-width:0;">
+        ${img ? `<img src="${img}" alt="${escapeHtml(c.name)}" style="display:block;width:100%;max-width:120px;height:auto;margin:0 auto 6px;border:1.5px solid var(--gold);border-radius:8px;background:#FFFEF8;padding:3px;box-sizing:border-box;" onerror="this.style.display='none'">` : ''}
+        <div style="font-size:12px;font-weight:600;color:var(--text-main);line-height:1.3;">${escapeHtml(c.name)}</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${escapeHtml(c.position || '')}</div>
+      </div>
+    `;
+  });
+  html += '</div>';
+}
   html += '<div class="answer-text">';
   paragraphs.forEach(p => { html += '<p>' + escapeHtml(p).replace(/\n/g, '<br>') + '</p>'; });
   html += '</div>';
@@ -1137,11 +1184,20 @@ function openCabinetReading(idx) {
   }
 
   let html = '';
-  if (r.cards && r.cards.length) {
-    html += '<div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">';
-    r.cards.forEach(c => { html += `<span class="mini-card-pill">${escapeHtml(c.position)}: <strong>${escapeHtml(c.name)}</strong></span>`; });
-    html += '</div>';
-  }
+ if (r.cards && r.cards.length) {
+  html += '<div style="margin-bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;">';
+  r.cards.forEach(c => {
+    const img = getCardImage(c.name);
+    html += `
+      <div style="text-align:center;min-width:0;">
+        ${img ? `<img src="${img}" alt="${escapeHtml(c.name)}" style="display:block;width:100%;max-width:120px;height:auto;margin:0 auto 6px;border:1.5px solid var(--gold);border-radius:8px;background:#FFFEF8;padding:3px;box-sizing:border-box;" onerror="this.style.display='none'">` : ''}
+        <div style="font-size:12px;font-weight:600;color:var(--text-main);line-height:1.3;">${escapeHtml(c.name)}</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${escapeHtml(c.position || '')}</div>
+      </div>
+    `;
+  });
+  html += '</div>';
+}
   html += '<div class="answer-text">' + escapeHtml(r.answer || '').replace(/\n/g, '<br>') + '</div>';
 
 document.getElementById('reading-view-content').innerHTML = html + `
@@ -1508,6 +1564,127 @@ async function downloadPDF(text, cards, question) {
     console.error('PDF error:', e);
     alert('Не удалось сохранить PDF. Попробуйте ещё раз.');
   }
+}
+/* ============================================================
+   АРКАН-ЗАСТАВКА НА ТЕЛЕФОН (299 ₽)
+============================================================ */
+function openWallpaperPayment() {
+  if (!currentPayment) return;
+
+  const isLove = currentMode === 'love';
+  const spreadType = isLove ? 'wallpaper_love' : 'wallpaper_money';
+  const title = isLove
+    ? 'Персональная арт-заставка: Гармония в любви'
+    : 'Персональная арт-заставка: Магнит финансов';
+
+  openPaymentModal(
+    title + ' · 299 ₽',
+    'Персональная карта удачи по вашей дате рождения. После оплаты — скачайте заставку.',
+    299,
+    spreadType,
+    {
+      question: isLove ? 'Арт-заставка на удачу в любви' : 'Арт-заставка на удачу в деньгах',
+      birthDate: document.getElementById('dob') ? document.getElementById('dob').value : ''
+    }
+  );
+}   
+
+   /* ============================================================
+   КАРТИНКИ КАРТ
+============================================================ */
+const cardImages = {
+  'Шут': '00_Fool.jpg',
+  'Маг': '01_Magician.jpg',
+  'Верховная Жрица': '02_High_Priestess.jpg',
+  'Императрица': '03_Empress.jpg',
+  'Император': '04_Emperor.jpg',
+  'Иерофант': '05_Hierophant.jpg',
+  'Влюбленные': '06_Lovers.jpg',
+  'Влюблённые': '06_Lovers.jpg',
+  'Колесница': '07_Chariot.jpg',
+  'Сила': '08_Strength.jpg',
+  'Отшельник': '09_Hermit.jpg',
+  'Колесо Фортуны': '10_Wheel_of_Fortune.jpg',
+  'Справедливость': '11_Justice.jpg',
+  'Повешенный': '12_Hanged_Man.jpg',
+  'Смерть': '13_Death.jpg',
+  'Умеренность': '14_Temperance.jpg',
+  'Дьявол': '15_Devil.jpg',
+  'Башня': '16_Tower.jpg',
+  'Звезда': '17_Star.jpg',
+  'Луна': '18_Moon.jpg',
+  'Солнце': '19_Sun.jpg',
+  'Суд': '20_Judgement.jpg',
+  'Мир': '21_World.jpg',
+  'Туз Кубков': 'Cups01.jpg',
+  'Двойка Кубков': 'Cups02.jpg',
+  'Тройка Кубков': 'Cups03.jpg',
+  'Четверка Кубков': 'Cups04.jpg',
+  'Пятерка Кубков': 'Cups05.jpg',
+  'Шестерка Кубков': 'Cups06.jpg',
+  'Семерка Кубков': 'Cups07.jpg',
+  'Восьмерка Кубков': 'Cups08.jpg',
+  'Девятка Кубков': 'Cups09.jpg',
+  'Десятка Кубков': 'Cups10.jpg',
+  'Паж Кубков': 'Cups11.jpg',
+  'Рыцарь Кубков': 'Cups12.jpg',
+  'Королева Кубков': 'Cups13.jpg',
+  'Король Кубков': 'Cups14.jpg',
+  'Туз Пентаклей': 'Pentacles01.jpg',
+  'Двойка Пентаклей': 'Pentacles02.jpg',
+  'Тройка Пентаклей': 'Pentacles03.jpg',
+  'Четверка Пентаклей': 'Pentacles04.jpg',
+  'Пятерка Пентаклей': 'Pentacles05.jpg',
+  'Шестерка Пентаклей': 'Pentacles06.jpg',
+  'Семерка Пентаклей': 'Pentacles07.jpg',
+  'Восьмерка Пентаклей': 'Pentacles08.jpg',
+  'Девятка Пентаклей': 'Pentacles09.jpg',
+  'Десятка Пентаклей': 'Pentacles10.jpg',
+  'Паж Пентаклей': 'Pentacles11.jpg',
+  'Рыцарь Пентаклей': 'Pentacles12.jpg',
+  'Королева Пентаклей': 'Pentacles13.jpg',
+  'Король Пентаклей': 'Pentacles14.jpg',
+  'Туз Мечей': 'Swords01.jpg',
+  'Двойка Мечей': 'Swords02.jpg',
+  'Тройка Мечей': 'Swords03.jpg',
+  'Четверка Мечей': 'Swords04.jpg',
+  'Пятерка Мечей': 'Swords05.jpg',
+  'Шестерка Мечей': 'Swords06.jpg',
+  'Семерка Мечей': 'Swords07.jpg',
+  'Восьмерка Мечей': 'Swords08.jpg',
+  'Девятка Мечей': 'Swords09.jpg',
+  'Десятка Мечей': 'Swords10.jpg',
+  'Паж Мечей': 'Swords11.jpg',
+  'Рыцарь Мечей': 'Swords12.jpg',
+  'Королева Мечей': 'Swords13.jpg',
+  'Король Мечей': 'Swords14.jpg',
+  'Туз Жезлов': 'Wands01.jpg',
+  'Двойка Жезлов': 'Wands02.jpg',
+  'Тройка Жезлов': 'Wands03.jpg',
+  'Четверка Жезлов': 'Wands04.jpg',
+  'Пятерка Жезлов': 'Wands05.jpg',
+  'Шестерка Жезлов': 'Wands06.jpg',
+  'Семерка Жезлов': 'Wands07.jpg',
+  'Восьмерка Жезлов': 'Wands08.jpg',
+  'Девятка Жезлов': 'Wands09.jpg',
+  'Десятка Жезлов': 'Wands10.jpg',
+  'Паж Жезлов': 'Wands11.jpg',
+  'Рыцарь Жезлов': 'Wands12.jpg',
+  'Королева Жезлов': 'Wands13.jpg',
+  'Король Жезлов': 'Wands14.jpg'
+};
+
+function getCardImage(name) {
+  if (!name) return null;
+  const key = String(name).trim();
+  if (cardImages[key]) return '/icons/' + cardImages[key];
+  const lower = key.toLowerCase().replace(/ё/g, 'е');
+  for (const k in cardImages) {
+    if (k.toLowerCase().replace(/ё/g, 'е') === lower) {
+      return '/icons/' + cardImages[k];
+    }
+  }
+  return null;
 }
 </script>
 </body>
