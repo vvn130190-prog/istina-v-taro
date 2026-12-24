@@ -911,12 +911,26 @@ async function createPayment() {
       partnerBirthDate: currentPayment.extra.partnerBirthDate || '',
       userEmail: currentPayment.extra.userEmail || ''
     };
-    const resp = await fetch('/api/create-payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const resp = await fetch('/api/create-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Ошибка создания платежа');
+
+    const widgetContainer = document.getElementById('payment-widget');
+    widgetContainer.innerHTML = '<div id="yookassa-widget"></div>';
+
+    await new Promise(r => setTimeout(r, 100));
+
     const checkout = new window.YooMoneyCheckoutWidget({
       confirmation_token: data.confirmation_token,
-      return_url: window.location.origin + '?paid=1&orderId=' + encodeURIComponent(data.orderId)
+      return_url: window.location.origin + '?paid=1&orderId=' + encodeURIComponent(data.orderId),
+      error_callback: function(err) {
+        console.error('ЮKassa error:', err);
+        document.getElementById('payment-status').textContent = 'Ошибка оплаты. Попробуйте снова.';
+      }
     });
     checkout.on('complete', function() {
       document.getElementById('payment-status').textContent = 'Оплата прошла! Генерируем расклад...';
@@ -925,9 +939,7 @@ async function createPayment() {
     checkout.on('error', function(err) {
       console.error('ЮKassa error:', err);
       document.getElementById('payment-status').textContent = 'Ошибка оплаты. Попробуйте снова.';
-      if (btn) { btn.disabled = false; btn.textContent = `Оплатить ${currentPayment.amount} ₽`; }
     });
-    document.getElementById('payment-widget').innerHTML = '<div id="yookassa-widget"></div>';
     checkout.render('yookassa-widget');
   } catch (e) {
     console.error(e);
@@ -1017,17 +1029,31 @@ function openCabinetReading(idx) {
   let list = [];
   try { list = JSON.parse(localStorage.getItem('tarot_cabinet') || '[]'); } catch (e) {}
   const r = list[idx]; if (!r) return;
-  const aiAns = document.getElementById('ai-answer');
-  aiAns.classList.add('visible');
+
+  let modal = document.getElementById('reading-view-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'reading-view-modal';
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:600px;max-height:85vh;overflow-y:auto;">
+        <button class="modal-close" onclick="document.getElementById('reading-view-modal').classList.remove('open')">×</button>
+        <div id="reading-view-content"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
   let html = '';
   if (r.cards && r.cards.length) {
     html += '<div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">';
-    r.cards.forEach(c => { html += `<span class="mini-card-pill">${c.position}: <strong>${c.name}</strong></span>`; });
+    r.cards.forEach(c => { html += `<span class="mini-card-pill">${escapeHtml(c.position)}: <strong>${escapeHtml(c.name)}</strong></span>`; });
     html += '</div>';
   }
   html += '<div class="answer-text">' + escapeHtml(r.answer || '').replace(/\n/g, '<br>') + '</div>';
-  aiAns.innerHTML = html;
-  document.getElementById('cabinet').scrollIntoView({ behavior: 'smooth' });
+
+  document.getElementById('reading-view-content').innerHTML = html;
+  modal.classList.add('open');
 }
 function deleteCabinetReading(idx) {
   let list = [];
