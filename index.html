@@ -1005,7 +1005,7 @@ async function pollResult(orderId, attempt = 0) {
     const data = await resp.json();
  if (data.status === 'success' && data.answer) {
   closePaymentModal();
-  // Если это подписка — сохраняем в localStorage и открываем кабинет
+  // Если это подписка — сохраняем в localStorage и показываем модалку
   const isSubscription = (currentPayment && currentPayment.spreadType === 'club_month') || data.spreadType === 'club_month';
   if (isSubscription) {
     try {
@@ -1015,11 +1015,8 @@ async function pollResult(orderId, attempt = 0) {
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
       }));
       checkSubscriptionStatus();
-      const subTab = document.querySelector('.cabinet-tab[onclick*="subscription"]');
-      if (subTab) subTab.click();
-      setTimeout(() => {
-        document.getElementById('cabinet').scrollIntoView({ behavior: 'smooth' });
-      }, 200);
+      // Открываем модалку подтверждения
+      document.getElementById('subscription-success-modal').classList.add('open');
       return;
     } catch (e) {}
   }
@@ -1256,13 +1253,26 @@ function checkSubscriptionStatus() {
 
     if (saved && saved.active && new Date(saved.expiresAt) > new Date()) {
       const exp = new Date(saved.expiresAt).toLocaleDateString('ru-RU');
-      el.innerHTML = `
-        <div style="text-align:center;padding:20px;">
-          <div style="font-family:Georgia,serif;font-size:24px;color:var(--gold-dark);margin-bottom:10px;">✧ Подписка активна</div>
-          <div style="font-size:14px;color:var(--text-muted);">Действует до: ${exp}</div>
-          <div style="margin-top:16px;font-size:13px;color:var(--text-muted);">Оплата прошла успешно. Спасибо, что в Клубе!</div>
-        </div>
-      `;
+     el.innerHTML = `
+  <div style="padding:20px;">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:36px;color:var(--gold-dark);line-height:1;margin-bottom:8px;">✧</div>
+      <div style="font-family:Georgia,serif;font-size:24px;color:var(--gold-dark);margin-bottom:6px;">Подписка активна</div>
+      <div style="font-size:14px;color:var(--text-muted);">Действует до: ${exp}</div>
+    </div>
+    <div style="background:rgba(250,247,242,0.8);border:1px solid var(--border);border-radius:14px;padding:18px;">
+      <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:10px;">Что входит в подписку</div>
+      <div style="font-size:14px;color:var(--text-main);line-height:1.9;">
+        ✓ Безлимитные расклады на 3 карты<br>
+        ✓ Приоритетная очередь генерации<br>
+        ✓ Доступ к эксклюзивным Арканам<br>
+        ✓ Персональные арт-заставки<br>
+        ✓ Скидка 20% на большие расклады<br>
+        ✓ Ранний доступ к новым функциям
+      </div>
+    </div>
+  </div>
+`;
     } else {
       el.innerHTML = `
         <div style="text-align:center;padding:20px;">
@@ -1327,6 +1337,29 @@ document.addEventListener('click', function(e) {
   }
 });
 </script>
-
+<div class="modal-backdrop" id="subscription-success-modal">
+  <div class="modal-box" style="max-width:520px;">
+    <button class="modal-close" onclick="document.getElementById('subscription-success-modal').classList.remove('open')">×</button>
+    <div style="text-align:center;">
+      <div style="font-size:48px;color:var(--gold-dark);line-height:1;margin-bottom:8px;">✧</div>
+      <h3 style="font-family:Georgia,serif;font-size:26px;color:var(--gold-dark);margin-bottom:10px;">Подписка активирована!</h3>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">Клуб «Истина в Таро» на 30 дней</p>
+    </div>
+    <div style="background:rgba(250,247,242,0.8);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px;">
+      <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:10px;">Что входит в подписку</div>
+      <div style="font-size:14px;color:var(--text-main);line-height:1.9;">
+        ✓ Безлимитные расклады на 3 карты<br>
+        ✓ Приоритетная очередь генерации<br>
+        ✓ Доступ к эксклюзивным Арканам<br>
+        ✓ Персональные арт-заставки<br>
+        ✓ Скидка 20% на большие расклады<br>
+        ✓ Ранний доступ к новым функциям
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center;" onclick="document.getElementById('subscription-success-modal').classList.remove('open'); document.getElementById('cabinet').scrollIntoView({behavior:'smooth'});">
+      Перейти в кабинет ✧
+    </button>
+  </div>
+</div>
 </body>
 </html>
