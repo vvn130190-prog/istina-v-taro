@@ -854,11 +854,6 @@ function drawCard(index) {
   document.getElementById('res-text').textContent = card.text;
   document.getElementById('res-upsell-text').textContent = card.upsell;
   document.getElementById('res-upsell-btn').textContent = card.btn;
-   const wallpaperBlock = document.getElementById('wallpaper-upsell');
-if (wallpaperBlock) {
-  wallpaperBlock.style.display = (currentMode === 'love' || currentMode === 'money') ? 'block' : 'none';
-}
-   // Показываем блок заставки только в режимах «любовь» и «деньги»
 const wallpaperBlock = document.getElementById('wallpaper-upsell');
 if (wallpaperBlock) {
   wallpaperBlock.style.display = (currentMode === 'love' || currentMode === 'money') ? 'block' : 'none';
