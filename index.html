@@ -1003,10 +1003,11 @@ async function pollResult(orderId, attempt = 0) {
   try {
     const resp = await fetch('/api/check-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) });
     const data = await resp.json();
-  if (data.status === 'success' && data.answer) {
+ if (data.status === 'success' && data.answer) {
   closePaymentModal();
   // Если это подписка — сохраняем в localStorage и открываем кабинет
-  if (currentPayment && currentPayment.spreadType === 'club_month') {
+  const isSubscription = (currentPayment && currentPayment.spreadType === 'club_month') || data.spreadType === 'club_month';
+  if (isSubscription) {
     try {
       localStorage.setItem('tarot_subscription', JSON.stringify({
         active: true,
@@ -1014,7 +1015,6 @@ async function pollResult(orderId, attempt = 0) {
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
       }));
       checkSubscriptionStatus();
-      // Переключаемся на вкладку "Подписка" и прокручиваем к кабинету
       const subTab = document.querySelector('.cabinet-tab[onclick*="subscription"]');
       if (subTab) subTab.click();
       setTimeout(() => {
