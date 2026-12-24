@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <meta name="google-site-verification" content="msfFF0w6Cv_So37jq_jHeI5iXJi4XZ4kzeR3XWMC9RY" />
 
 <script type="text/javascript">
@@ -761,7 +762,18 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
     </button>
   </div>
 </div>
-
+<div id="friday-banner" style="display:none;position:fixed;bottom:80px;left:16px;right:16px;z-index:150;background:linear-gradient(135deg,#FFFEF8 0%,#F7F1E6 100%);border:2px solid var(--gold);border-radius:16px;padding:18px 20px;box-shadow:0 10px 40px rgba(42,33,24,0.18);max-width:420px;margin:0 auto;backdrop-filter:blur(10px);">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+    <div>
+      <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:6px;">✧ Пятничный бонус</div>
+      <div style="font-family:Georgia,serif;font-size:18px;color:var(--text-main);margin-bottom:6px;">Бесплатный расклад сегодня</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">Задай свой вопрос — ИИ сделает расклад на 3 карты бесплатно. Только по пятницам.</div>
+      <button class="btn-primary" style="padding:10px 20px;font-size:13px;" onclick="document.getElementById('friday-banner').style.display='none'; openCustomQuestionForm();">Задать вопрос ✧</button>
+    </div>
+    <button onclick="document.getElementById('friday-banner').style.display='none'" style="border:none;background:none;font-size:22px;color:var(--text-muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+</div>
+   
 <script>
 let currentMode = 'day';
 const oracleData = {
@@ -838,17 +850,29 @@ function openCustomQuestionForm() {
   document.getElementById('custom-question-modal').classList.add('open');
   setTimeout(() => ta.focus(), 100);
 
-  // Обновляем текст кнопки в зависимости от того, использован ли бесплатный вопрос
+  // Обновляем текст кнопки в зависимости от того, использован ли бесплатный вопрос и сегодня ли пятница
   const firstUsed = localStorage.getItem('tarot_first_question_used') === '1';
+  const fridayFree = isFridayToday() && canUseFridayFree();
   const btn = document.getElementById('custom-question-submit-btn');
   const note = document.getElementById('custom-question-free-note');
+  
   if (btn) {
-    btn.textContent = firstUsed ? 'Получить расклад · 99 ₽' : 'Получить расклад бесплатно ✧';
+    if (!firstUsed) {
+      btn.textContent = 'Получить расклад бесплатно ✧';
+    } else if (fridayFree) {
+      btn.textContent = 'Получить расклад бесплатно (пятничный бонус) ✧';
+    } else {
+      btn.textContent = 'Получить расклад · 99 ₽';
+    }
   }
   if (note) {
-    note.textContent = firstUsed
-      ? 'Первый бесплатный вопрос уже использован'
-      : '✧ Первый вопрос — бесплатно (3 карты)';
+    if (!firstUsed) {
+      note.textContent = '✧ Первый вопрос — бесплатно (3 карты)';
+    } else if (fridayFree) {
+      note.textContent = '✧ Пятничный бонус — бесплатный расклад';
+    } else {
+      note.textContent = 'Первый бесплатный вопрос уже использован. По пятницам — бесплатно.';
+    }
   }
 }
 function closeCustomQuestionForm() { document.getElementById('custom-question-modal').classList.remove('open'); }
@@ -859,8 +883,8 @@ function submitCustomQuestion() {
   if (text.length < 5) { alert('Пожалуйста, опишите ситуацию подробнее.'); return; }
   closeCustomQuestionForm();
 
-  // Проверяем, использован ли бесплатный вопрос
   const firstUsed = localStorage.getItem('tarot_first_question_used') === '1';
+  const fridayFree = isFridayToday() && canUseFridayFree();
 
   if (customQuestionMode === 'compatibility') {
     const dates = text.split(/[,\s]+/).filter(Boolean);
@@ -869,11 +893,10 @@ function submitCustomQuestion() {
   } else if (customQuestionMode === 'birthdate') {
     const price = customQuestionMode === 'life_code' ? 199 : 349;
     openPaymentModal(customQuestionMode === 'life_code' ? 'Твой жизненный код · 199 ₽' : 'Твой навигатор по жизни · 349 ₽', 'Дата рождения: ' + text, price, customQuestionMode, { birthDate: text, userEmail: email });
-  } else if (!firstUsed) {
-    // ПЕРВЫЙ ВОПРОС — БЕСПЛАТНО
-    submitFreeQuestion(text);
+  } else if (!firstUsed || fridayFree) {
+    const freeType = fridayFree ? 'friday' : 'first';
+    submitFreeQuestion(text, freeType);
   } else {
-    // Платный вопрос
     openPaymentModal('Свой личный вопрос · 99 ₽', text, 99, 'single', { question: text, userEmail: email });
   }
 }
@@ -1041,8 +1064,14 @@ function renderAIAnswer(text, cards) {
     `;
     document.body.appendChild(modal);
   }
-  document.getElementById('reading-result-content').innerHTML = html;
-  modal.classList.add('open');
+document.getElementById('reading-result-content').innerHTML = html + `
+  <div style="margin-top:20px;text-align:center;">
+    <button class="btn-primary" style="justify-content:center;" onclick='downloadPDF(${JSON.stringify(text)}, ${JSON.stringify(cards || [])}, ${JSON.stringify((currentPayment && (currentPayment.extra.question || currentPayment.desc)) || '')})'>
+      Скачать PDF ✧
+    </button>
+  </div>
+`;
+   modal.classList.add('open');
 
   // Сохраняем в кабинет
   saveToCabinet({
@@ -1114,8 +1143,14 @@ function openCabinetReading(idx) {
   }
   html += '<div class="answer-text">' + escapeHtml(r.answer || '').replace(/\n/g, '<br>') + '</div>';
 
-  document.getElementById('reading-view-content').innerHTML = html;
-  modal.classList.add('open');
+document.getElementById('reading-view-content').innerHTML = html + `
+  <div style="margin-top:20px;text-align:center;">
+    <button class="btn-primary" style="justify-content:center;" onclick='downloadPDF(${JSON.stringify(r.answer || '')}, ${JSON.stringify(r.cards || [])}, ${JSON.stringify(r.question || '')})'>
+      Скачать PDF ✧
+    </button>
+  </div>
+`;
+   modal.classList.add('open');
 }
 function deleteCabinetReading(idx) {
   let list = [];
@@ -1269,19 +1304,18 @@ document.addEventListener('DOMContentLoaded', () => {
    /* ============================================================
    БЕСПЛАТНЫЙ ПЕРВЫЙ ВОПРОС (через /api/tarot)
 ============================================================ */
-async function submitFreeQuestion(question) {
+async function submitFreeQuestion(question, freeType = 'first') {
   const aiMsg = document.getElementById('ai-message');
   const aiAns = document.getElementById('ai-answer');
   aiAns.classList.add('visible');
-  aiAns.innerHTML = '<p style="text-align:center;color:var(--gold-dark);">✧ ИИ составляет ваш первый бесплатный расклад...</p>';
+  aiAns.innerHTML = '<p style="text-align:center;color:var(--gold-dark);">✧ ИИ составляет ваш расклад...</p>';
   aiMsg.style.display = 'none';
 
-  // Сохраняем контекст для renderAIAnswer
   currentPayment = {
-    title: 'Бесплатный первый вопрос',
+    title: freeType === 'friday' ? 'Пятничный бонус' : 'Бесплатный первый вопрос',
     desc: question,
     amount: 0,
-    spreadType: 'free_3',
+    spreadType: freeType === 'friday' ? 'free_friday' : 'free_3',
     extra: { question: question }
   };
 
@@ -1292,13 +1326,18 @@ async function submitFreeQuestion(question) {
       body: JSON.stringify({
         question: question,
         isFree: true,
-        freeType: 'first'
+        freeType: freeType
       })
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Ошибка запроса');
 
-    localStorage.setItem('tarot_first_question_used', '1');
+    if (freeType === 'friday') {
+      localStorage.setItem('tarot_friday_free', new Date().toISOString());
+    } else {
+      localStorage.setItem('tarot_first_question_used', '1');
+    }
+
     renderAIAnswer(data.answer, data.cards || []);
   } catch (e) {
     console.error(e);
@@ -1331,7 +1370,142 @@ document.addEventListener('click', function(e) {
       pollResult(orderId);
     }
   } catch (e) { console.error(e); }
-})();   
+})();  
+
+   /* ============================================================
+   БЕСПЛАТНЫЙ РАСКЛАД ПО ПЯТНИЦАМ
+============================================================ */
+function isFridayToday() {
+  return new Date().getDay() === 5;
+}
+
+function canUseFridayFree() {
+  try {
+    const last = localStorage.getItem('tarot_friday_free');
+    if (!last) return true;
+    const lastDate = new Date(last);
+    const now = new Date();
+    // Проверяем, что последний бесплатный был не на этой неделе
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay() + 1); // понедельник
+    startOfWeek.setHours(0, 0, 0, 0);
+    return lastDate < startOfWeek;
+  } catch (e) { return false; }
+}
+   
+function isSubscriptionActive() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('tarot_subscription') || 'null');
+    return saved && saved.active && new Date(saved.expiresAt) > new Date();
+  } catch (e) { return false; }
+}
+
+function getPriceWithDiscount(price) {
+  if (isSubscriptionActive()) {
+    return Math.round(price * 0.5);
+  }
+  return price;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkSubscriptionStatus();
+  if (isFridayToday() && canUseFridayFree()) {
+    const banner = document.getElementById('friday-banner');
+    if (banner) {
+      setTimeout(() => { banner.style.display = 'block'; }, 2000);
+    }
+  }
+});
+
+   /* ============================================================
+   PDF-СОХРАНЕНИЕ РАСКЛАДА
+============================================================ */
+function downloadPDF(text, cards, question) {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const maxWidth = pageWidth - margin * 2;
+    let y = 25;
+
+    // Заголовок
+    doc.setFont('times', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(143, 111, 62);
+    doc.text('✧ Истина в Таро', pageWidth / 2, y, { align: 'center' });
+    y += 8;
+    doc.setFontSize(11);
+    doc.setFont('times', 'normal');
+    doc.setTextColor(110, 98, 84);
+    doc.text('Авторская методика Виктории Нос', pageWidth / 2, y, { align: 'center' });
+    y += 12;
+
+    // Вопрос
+    if (question) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(143, 111, 62);
+      doc.text('ВАШ ВОПРОС:', margin, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.setTextColor(42, 33, 24);
+      const qLines = doc.splitTextToSize(question, maxWidth);
+      doc.text(qLines, margin, y);
+      y += qLines.length * 6 + 8;
+    }
+
+    // Карты
+    if (cards && cards.length) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(143, 111, 62);
+      doc.text('ВЫПАВШИЕ КАРТЫ:', margin, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(42, 33, 24);
+      cards.forEach(c => {
+        const line = `${c.position}: ${c.name}`;
+        const lines = doc.splitTextToSize(line, maxWidth);
+        doc.text(lines, margin, y);
+        y += lines.length * 5 + 2;
+      });
+      y += 6;
+    }
+
+    // Текст расклада
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(143, 111, 62);
+    doc.text('РАСКЛАД:', margin, y);
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(42, 33, 24);
+    const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
+    paragraphs.forEach(p => {
+      const lines = doc.splitTextToSize(p, maxWidth);
+      if (y + lines.length * 5 > 280) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(lines, margin, y);
+      y += lines.length * 5 + 4;
+    });
+
+    // Футер
+    doc.setFontSize(9);
+    doc.setTextColor(150, 140, 125);
+    doc.text('✧ Истина в Таро · istina-v-taro.ru', pageWidth / 2, 290, { align: 'center' });
+
+    doc.save('rasklad-taro.pdf');
+  } catch (e) {
+    console.error('PDF error:', e);
+    alert('Не удалось сохранить PDF. Попробуйте ещё раз.');
+  }
+}
 </script>
 </body>
 </html>
