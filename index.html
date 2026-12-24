@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
    <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <meta name="google-site-verification" content="msfFF0w6Cv_So37jq_jHeI5iXJi4XZ4kzeR3XWMC9RY" />
@@ -1495,86 +1496,54 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
- /* ============================================================
-   PDF-СОХРАНЕНИЕ РАСКЛАДА (с кириллицей)
+/* ============================================================
+   PDF-СОХРАНЕНИЕ РАСКЛАДА (через html2canvas — кириллица работает)
 ============================================================ */
 async function downloadPDF(text, cards, question) {
   try {
+    // Создаём временный HTML-блок
+    const container = document.createElement('div');
+    container.style.cssText = 'position:fixed;left:-9999px;top:0;width:700px;padding:30px;background:#FAF7F2;color:#2A2118;font-family:Georgia,serif;';
+    let html = '<div style="text-align:center;margin-bottom:20px;"><div style="font-size:24px;color:#8F6F3E;">✧ Истина в Таро</div><div style="font-size:14px;color:#6E6254;margin-top:4px;">Авторская методика Виктории Нос</div></div>';
+    if (question) {
+      html += `<div style="margin-bottom:16px;"><div style="font-size:12px;color:#8F6F3E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Ваш вопрос</div><div style="font-size:16px;color:#2A2118;">${escapeHtml(question)}</div></div>`;
+    }
+    if (cards && cards.length) {
+      html += '<div style="margin-bottom:16px;"><div style="font-size:12px;color:#8F6F3E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Выпавшие карты</div>';
+      cards.forEach(c => { html += `<div style="font-size:14px;color:#2A2118;">${escapeHtml(c.position)}: <b>${escapeHtml(c.name)}</b></div>`; });
+      html += '</div>';
+    }
+    html += `<div style="font-size:16px;line-height:1.7;color:#2A2118;white-space:pre-wrap;">${escapeHtml(text)}</div>`;
+    html += '<div style="text-align:center;margin-top:24px;font-size:11px;color:#6E6254;">✧ Истина в Таро · istina-v-taro.ru</div>';
+    container.innerHTML = html;
+    document.body.appendChild(container);
+
+    const canvas = await html2canvas(container, { scale: 2, backgroundColor: '#FAF7F2' });
+    document.body.removeChild(container);
+
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 20;
-    const maxWidth = pageWidth - margin * 2;
-    let y = 25;
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const imgWidth = pageWidth - 20;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
-    // Используем встроенный шрифт (без загрузки)
-doc.setFont('helvetica', 'normal');
-    doc.setFontSize(18);
-    doc.setTextColor(143, 111, 62);
-    doc.text('✧ Истина в Таро', pageWidth / 2, y, { align: 'center' });
-    y += 8;
-    doc.setFontSize(11);
-    doc.setTextColor(110, 98, 84);
-    doc.text('Авторская методика Виктории Нос', pageWidth / 2, y, { align: 'center' });
-    y += 12;
-
-    // Вопрос
-    if (question) {
-      doc.setFontSize(10);
-      doc.setTextColor(143, 111, 62);
-      doc.text('ВАШ ВОПРОС:', margin, y);
-      y += 6;
-      doc.setFontSize(11);
-      doc.setTextColor(42, 33, 24);
-      const qLines = doc.splitTextToSize(question, maxWidth);
-      doc.text(qLines, margin, y);
-      y += qLines.length * 6 + 8;
-    }
-
-    // Карты
-    if (cards && cards.length) {
-      doc.setFontSize(10);
-      doc.setTextColor(143, 111, 62);
-      doc.text('ВЫПАВШИЕ КАРТЫ:', margin, y);
-      y += 6;
-      doc.setFontSize(10);
-      doc.setTextColor(42, 33, 24);
-      cards.forEach(c => {
-        const line = `${c.position}: ${c.name}`;
-        const lines = doc.splitTextToSize(line, maxWidth);
-        doc.text(lines, margin, y);
-        y += lines.length * 5 + 2;
-      });
-      y += 6;
-    }
-
-    // Текст расклада
-    doc.setFontSize(10);
-    doc.setTextColor(143, 111, 62);
-    doc.text('РАСКЛАД:', margin, y);
-    y += 6;
-    doc.setFontSize(11);
-    doc.setTextColor(42, 33, 24);
-    const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
-    paragraphs.forEach(p => {
-      const lines = doc.splitTextToSize(p, maxWidth);
-      if (y + lines.length * 5 > 280) {
-        doc.addPage();
-        y = 20;
+    if (imgHeight <= pageHeight - 20) {
+      doc.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, imgWidth, imgHeight);
+    } else {
+      // Если не влезает — режем на страницы
+      const totalPages = Math.ceil(imgHeight / (pageHeight - 20));
+      for (let i = 0; i < totalPages; i++) {
+        if (i > 0) doc.addPage();
+        const y = 10 - i * (pageHeight - 20);
+        doc.addImage(canvas.toDataURL('image/png'), 'PNG', 10, y, imgWidth, imgHeight);
       }
-      doc.text(lines, margin, y);
-      y += lines.length * 5 + 4;
-    });
-
-    // Футер
-    doc.setFontSize(9);
-    doc.setTextColor(150, 140, 125);
-    doc.text('✧ Истина в Таро · istina-v-taro.ru', pageWidth / 2, 290, { align: 'center' });
+    }
 
     doc.save('rasklad-taro.pdf');
   } catch (e) {
     console.error('PDF error:', e);
-    alert('Не удалось сохранить PDF. Попробуйте ещё раз.');
+    alert('Не удалось сохранить PDF: ' + e.message);
   }
 }
 /* ============================================================
