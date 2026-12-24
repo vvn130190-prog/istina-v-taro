@@ -854,6 +854,10 @@ function drawCard(index) {
   document.getElementById('res-text').textContent = card.text;
   document.getElementById('res-upsell-text').textContent = card.upsell;
   document.getElementById('res-upsell-btn').textContent = card.btn;
+   const wallpaperBlock = document.getElementById('wallpaper-upsell');
+if (wallpaperBlock) {
+  wallpaperBlock.style.display = (currentMode === 'love' || currentMode === 'money') ? 'block' : 'none';
+}
    // Показываем блок заставки только в режимах «любовь» и «деньги»
 const wallpaperBlock = document.getElementById('wallpaper-upsell');
 if (wallpaperBlock) {
@@ -1075,7 +1079,43 @@ function renderAIAnswer(text, cards) {
   const aiAns = document.getElementById('ai-answer');
   aiAns.classList.add('visible');
   aiAns.innerHTML = '';
+  // Создаём/открываем модалку (сразу)
+  let modal = document.getElementById('reading-result-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'reading-result-modal';
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:600px;max-height:85vh;overflow-y:auto;">
+        <button class="modal-close" onclick="document.getElementById('reading-result-modal').classList.remove('open')">×</button>
+        <h3 id="reading-result-title" style="font-size:22px;margin-bottom:12px;color:var(--gold-dark);">✧ Ваш расклад готов</h3>
+        <div id="reading-result-content"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
 
+  // Если это заставка — показываем картинку + кнопку «Скачать»
+  if (currentPayment && (currentPayment.spreadType === 'wallpaper_love' || currentPayment.spreadType === 'wallpaper_money')) {
+    const cardName = currentPayment.extra && currentPayment.extra.cardName ? currentPayment.extra.cardName : '';
+    const img = getCardImage(cardName);
+    const isLove = currentPayment.spreadType === 'wallpaper_love';
+    document.getElementById('reading-result-content').innerHTML = `
+      <div style="text-align:center;padding:10px 0;">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:10px;">✧ Твоя персональная заставка</div>
+        ${img ? `<img src="${img}" alt="${escapeHtml(cardName)}" style="display:block;width:100%;max-width:220px;height:auto;margin:0 auto 14px;border:2px solid var(--gold);border-radius:14px;background:#FFFEF8;padding:4px;box-sizing:border-box;">` : ''}
+        <div style="font-family:Georgia,serif;font-size:20px;color:var(--gold-dark);margin-bottom:8px;">${escapeHtml(cardName)}</div>
+        <div style="font-size:14px;color:var(--text-main);line-height:1.6;margin-bottom:16px;">
+          ${isLove ? 'Твоя удача в любви уже с тобой. Сохрани заставку на телефон — пусть она напоминает о твоей силе.' : 'Твой денежный поток уже открыт. Сохрани заставку на телефон — пусть она напоминает о твоём изобилии.'}
+        </div>
+        <button class="btn-primary" style="justify-content:center;" onclick='downloadWallpaper(${JSON.stringify(cardName)}, ${JSON.stringify(isLove ? 'love' : 'money')})'>Скачать заставку ✧</button>
+      </div>
+    `;
+    modal.classList.add('open');
+    saveToCabinet({ type: currentPayment.spreadType, question: currentPayment.desc, answer: 'Заставка: ' + cardName, cards: [], date: new Date().toLocaleString('ru-RU') });
+    return;
+  }
+   
   const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
   let html = '';
  if (cards && cards.length) {
@@ -1097,21 +1137,7 @@ function renderAIAnswer(text, cards) {
   html += '</div>';
   aiAns.innerHTML = html;
 
-  // Создаём/открываем модалку с раскладом
-  let modal = document.getElementById('reading-result-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'reading-result-modal';
-    modal.className = 'modal-backdrop';
-    modal.innerHTML = `
-      <div class="modal-box" style="max-width:600px;max-height:85vh;overflow-y:auto;">
-        <button class="modal-close" onclick="document.getElementById('reading-result-modal').classList.remove('open')">×</button>
-        <h3 id="reading-result-title" style="font-size:22px;margin-bottom:12px;color:var(--gold-dark);">✧ Ваш расклад готов</h3>
-        <div id="reading-result-content"></div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-  }
+ 
 document.getElementById('reading-result-content').innerHTML = html + `
   <div style="margin-top:20px;text-align:center;">
     <button class="btn-primary" style="justify-content:center;" onclick='downloadPDF(${JSON.stringify(text)}, ${JSON.stringify(cards || [])}, ${JSON.stringify((currentPayment && (currentPayment.extra.question || currentPayment.desc)) || '')})'>
@@ -1569,13 +1595,14 @@ async function downloadPDF(text, cards, question) {
    АРКАН-ЗАСТАВКА НА ТЕЛЕФОН (299 ₽)
 ============================================================ */
 function openWallpaperPayment() {
-  if (!currentPayment) return;
-
   const isLove = currentMode === 'love';
   const spreadType = isLove ? 'wallpaper_love' : 'wallpaper_money';
   const title = isLove
     ? 'Персональная арт-заставка: Гармония в любви'
     : 'Персональная арт-заставка: Магнит финансов';
+
+  const cardName = document.getElementById('res-title') ? document.getElementById('res-title').textContent : '';
+  const dob = document.getElementById('dob') ? document.getElementById('dob').value : '';
 
   openPaymentModal(
     title + ' · 299 ₽',
@@ -1583,12 +1610,12 @@ function openWallpaperPayment() {
     299,
     spreadType,
     {
-      question: isLove ? 'Арт-заставка на удачу в любви' : 'Арт-заставка на удачу в деньгах',
-      birthDate: document.getElementById('dob') ? document.getElementById('dob').value : ''
+      question: 'Арт-заставка: ' + cardName,
+      birthDate: dob,
+      cardName: cardName
     }
   );
-}   
-
+}
    /* ============================================================
    КАРТИНКИ КАРТ
 ============================================================ */
