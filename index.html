@@ -31,6 +31,23 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then(reg => {
       setInterval(() => { reg.update(); }, 60000);
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            if (!window.sessionStorage.getItem('sw_reloaded')) {
+              window.sessionStorage.setItem('sw_reloaded', 'true');
+              const isPaymentOpen = document.getElementById('payment-modal') && document.getElementById('payment-modal').classList.contains('open');
+              const questionText = document.getElementById('question') ? document.getElementById('question').value : '';
+              if (isPaymentOpen || questionText.length > 10) {
+                console.log('Обновление отложено: клиент занят.');
+              } else {
+                window.location.reload();
+              }
+            }
+          }
+        });
+      });
     });
   });
 }
@@ -1123,9 +1140,9 @@ saveToCabinet({
   cards: [{ position: 'Твоя карта', name: cardName }],
   date: new Date().toLocaleString('ru-RU')
 });
-
-     
+   
 return;
+  } 
    
   const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
   let html = '';
