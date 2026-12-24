@@ -1117,13 +1117,15 @@ function renderAIAnswer(text, cards) {
     `;
     modal.classList.add('open');
 saveToCabinet({
-  type: currentPayment.spreadType,
-  question: currentPayment.desc,
+  type: 'wallpaper_' + (isLove ? 'love' : 'money'),
+  question: currentPayment && currentPayment.desc ? currentPayment.desc : 'Заставка',
   answer: 'Заставка: ' + cardName,
   cards: [{ position: 'Твоя карта', name: cardName }],
   date: new Date().toLocaleString('ru-RU')
-});return;
-  }
+});
+
+     
+return;
    
   const paragraphs = String(text).split(/\n\s*\n/).filter(Boolean);
   let html = '';
