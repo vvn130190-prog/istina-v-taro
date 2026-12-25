@@ -1096,8 +1096,8 @@ if (!aiAnswer) {
 }
 
    // СОХРАНЯЕМ ГОТОВЫЙ РАСКЛАД
-await redis.set(
-  `result:${orderId}`,
+    await redis.set(
+      `result:${orderId}`,
   JSON.stringify({
     status: 'success',
     answer: aiAnswer,
