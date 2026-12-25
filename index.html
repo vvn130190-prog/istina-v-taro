@@ -1321,7 +1321,14 @@ function calculateCabinetArcana() {
   document.getElementById('cabinet-arcana-result').innerHTML = `<div class="arcana-display"><div class="arcana-num">${sum}</div><div class="arcana-name">${escapeHtml(name)}</div><div class="arcana-desc">${escapeHtml(desc)}</div></div>`;
   localStorage.setItem('tarot_arcana', JSON.stringify({ dob, sum, name }));
   saveToCabinet({ type: 'arcana', question: 'Мой личный Аркан (' + dob + ')', answer: `Аркан №${sum} · ${name}. ${desc}`, date: new Date().toLocaleString('ru-RU') });
+
+  document.getElementById('cabinet-arcana-result').innerHTML += `
+    <div style="text-align:center;margin-top:14px;">
+      <button class="btn-primary" onclick="openArcanaDetailPayment()">Узнать подробнее · 99 ₽</button>
+    </div>
+  `;
 }
+
 function openSubscriptionPayment() {
   openPaymentModal('Клуб «Истина в Таро» · 390 ₽', 'Подписка на 30 дней', 390, 'club_month', {});
 }
