@@ -985,6 +985,20 @@ function selectTopic(question, price, type) {
   if (type === 'life_code' || type === 'life_navigator') { openBirthDateForm(type); return; }
 
   const finalPrice = getPriceWithDiscount(price);
+
+  // Бесплатно по подписке — без оплаты, сразу запрос
+  if (finalPrice === 0) {
+    currentPayment = {
+      title: 'Расклад по подписке',
+      desc: question,
+      amount: 0,
+      spreadType: type || 'single',
+      extra: { question, basePrice: price, discountApplied: true }
+    };
+    submitFreeQuestion(question, 'subscription');
+    return;
+  }
+
   openPaymentModal(
     'Оплата расклада',
     question,
@@ -993,7 +1007,6 @@ function selectTopic(question, price, type) {
     { question, basePrice: price, discountApplied: finalPrice !== price }
   );
 }
-
 let currentPayment = null;
 function openPaymentModal(title, desc, amount, spreadType, extra) {
   currentPayment = { title, desc, amount, spreadType, extra: extra || {} };
@@ -1394,9 +1407,13 @@ function updatePricesForSubscriber() {
     const base = parseInt(priceEl.dataset.base, 10);
     if (!base) return;
 
-    if (active) {
-      const final = Math.round(base * 0.5);
-      priceEl.innerHTML = `${final} ₽ <old>${base} ₽</old> <span style="font-size:11px;color:var(--gold-dark);font-weight:600;">−50%</span>`;
+       if (active) {
+      if (base <= 99) {
+        priceEl.innerHTML = `<span style="color:var(--gold-dark);font-weight:600;">Бесплатно</span> <old>${base} ₽</old> <span style="font-size:11px;color:var(--gold-dark);font-weight:600;">по подписке</span>`;
+      } else {
+        const final = Math.round(base * 0.5);
+        priceEl.innerHTML = `${final} ₽ <old>${base} ₽</old> <span style="font-size:11px;color:var(--gold-dark);font-weight:600;">−50%</span>`;
+      }
     } else {
       priceEl.innerHTML = `${base} ₽`;
     }
@@ -1546,12 +1563,14 @@ function isSubscriptionActive() {
 }
 
 function getPriceWithDiscount(price) {
-  if (isSubscriptionActive()) {
-    return Math.round(price * 0.5);
-  }
-  return price;
-}
+  if (!isSubscriptionActive()) return price;
 
+  // В подписке: 3-карточные расклады (99 ₽) — бесплатно
+  if (price <= 99) return 0;
+
+  // Большие расклады — скидка 50%
+  return Math.round(price * 0.5);
+}
 document.addEventListener('DOMContentLoaded', () => {
   checkSubscriptionStatus();
   if (isFridayToday() && canUseFridayFree()) {
