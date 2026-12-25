@@ -20,6 +20,7 @@ const SPREAD_PRICES = {
   life_navigator: 349,
   year_2027: 399,
   club_month: 390
+    arcana_detail: 99,
 };
 
 const SPREAD_NAMES = {
@@ -37,6 +38,7 @@ const SPREAD_NAMES = {
   life_navigator: 'Твой навигатор по жизни',
   year_2027: 'Большой прогноз на 2027 год (7 сфер)',
   club_month: 'Подписка: Клуб Истина в Таро (30 дней)'
+    arcana_detail: 'Подробный разбор твоего Аркана',
 };
 
 export default async function handler(req, res) {
