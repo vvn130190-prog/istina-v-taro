@@ -805,7 +805,7 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
         ✓ Приоритетная очередь генерации<br>
         ✓ Доступ к эксклюзивным Арканам<br>
         ✓ Персональные арт-заставки<br>
-        ✓ Скидка 20% на большие расклады<br>
+        ✓ Скидка 50% на большие расклады<br>
         ✓ Ранний доступ к новым функциям
       </div>
     </div>
@@ -986,8 +986,12 @@ function selectTopic(question, price, type) {
 
   const finalPrice = getPriceWithDiscount(price);
 
-  // Бесплатно по подписке — без оплаты, сразу запрос
-  if (finalPrice === 0) {
+   if (finalPrice === 0) {
+    if (!canUseSubscriptionFree()) {
+      alert('Лимит бесплатных раскладов по подписке на сегодня исчерпан (10 из 10). Попробуйте завтра или выберите платный расклад.');
+      return;
+    }
+    incrementSubscriptionUsage();
     currentPayment = {
       title: 'Расклад по подписке',
       desc: question,
@@ -1413,7 +1417,8 @@ function updatePricesForSubscriber() {
     if (!priceEl) return;
 
     if (!priceEl.dataset.base) {
-      const num = parseInt(priceEl.textContent.replace(/\D/g, ''), 10);
+      const match = priceEl.textContent.match(/\d+/);
+      const num = match ? parseInt(match[0], 10) : 0;
       if (!num) return;
       priceEl.dataset.base = num;
     }
@@ -1457,7 +1462,7 @@ function checkSubscriptionStatus() {
         ✓ Приоритетная очередь генерации<br>
         ✓ Доступ к эксклюзивным Арканам<br>
         ✓ Персональные арт-заставки<br>
-        ✓ Скидка 20% на большие расклады<br>
+        ✓ Скидка 50% на большие расклады<br>
         ✓ Ранний доступ к новым функциям
       </div>
     </div>
@@ -1585,6 +1590,43 @@ function getPriceWithDiscount(price) {
   // Большие расклады — скидка 50%
   return Math.round(price * 0.5);
 }
+   /* ============================================================
+   ЛИМИТ РАСКЛАДОВ ПО ПОДПИСКЕ (10 в день)
+============================================================ */
+const SUBSCRIPTION_DAILY_LIMIT = 10;
+
+function getTodayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function getSubscriptionUsageToday() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('tarot_sub_usage') || 'null');
+    if (!raw || raw.date !== getTodayKey()) return 0;
+    return Number(raw.count) || 0;
+  } catch (e) { return 0; }
+}
+
+function incrementSubscriptionUsage() {
+  try {
+    const today = getTodayKey();
+    const raw = JSON.parse(localStorage.getItem('tarot_sub_usage') || 'null');
+    const count = (raw && raw.date === today ? Number(raw.count) || 0 : 0) + 1;
+    localStorage.setItem('tarot_sub_usage', JSON.stringify({ date: today, count }));
+    return count;
+  } catch (e) { return 0; }
+}
+
+function canUseSubscriptionFree() {
+  if (!isSubscriptionActive()) return false;
+  return getSubscriptionUsageToday() < SUBSCRIPTION_DAILY_LIMIT;
+}
+
+function getSubscriptionRemaining() {
+  if (!isSubscriptionActive()) return 0;
+  return Math.max(0, SUBSCRIPTION_DAILY_LIMIT - getSubscriptionUsageToday());
+}
 document.addEventListener('DOMContentLoaded', () => {
   checkSubscriptionStatus();
   if (isFridayToday() && canUseFridayFree()) {
@@ -1691,7 +1733,69 @@ function openWallpaperPayment() {
    /* ============================================================
    КАРТИНКИ КАРТ
 ============================================================ */
-const cardImages = {
+/* ============================================================
+   СКАЧИВАНИЕ ЗАСТАВКИ (PNG)
+============================================================ */
+async function downloadWallpaper(cardName, type) {
+  const imgSrc = getCardImage(cardName);
+  if (!imgSrc) {
+    alert('Картинка карты не найдена: ' + cardName);
+    return;
+  }
+
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+    grad.addColorStop(0, '#FAF7F2');
+    grad.addColorStop(1, '#EFE6D5');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = rej;
+      img.src = imgSrc;
+    });
+
+    const cardW = 620, cardH = 930;
+    const x = (1080 - cardW) / 2;
+    const y = 480;
+    ctx.drawImage(img, x, y, cardW, cardH);
+
+    ctx.fillStyle = '#8F6F3E';
+    ctx.font = 'bold 64px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText(cardName, 540, 300);
+
+    ctx.fillStyle = '#6E6254';
+    ctx.font = '36px Georgia';
+    ctx.fillText(type === 'love' ? 'Гармония в любви' : 'Магнит финансов', 540, 1540);
+
+    ctx.font = '24px Georgia';
+    ctx.fillStyle = '#B08D57';
+    ctx.fillText('✧ Истина в Таро', 540, 1620);
+
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zastavka-${type}-${cardName}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch (e) {
+    console.error('Ошибка генерации заставки:', e);
+    window.open(imgSrc, '_blank');
+  }
+}
+
+   
+   const cardImages = {
   'Шут': '00_Fool.jpg',
   'Маг': '01_Magician.jpg',
   'Верховная Жрица': '02_High_Priestess.jpg',
