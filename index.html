@@ -1170,7 +1170,7 @@ return;
  if (cards && cards.length) {
   html += '<div style="margin-bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;">';
   cards.forEach(c => {
-    const img = c.image || '';
+    const img = getCardImage(c.name) || c.image || '';
     html += `
       <div style="text-align:center;min-width:0;">
         ${img ? `<img src="${img}" alt="${escapeHtml(c.name)}" style="display:block;width:100%;max-width:120px;height:auto;margin:0 auto 6px;border:1.5px solid var(--gold);border-radius:8px;background:#FFFEF8;padding:3px;box-sizing:border-box;" onerror="this.style.display='none'">` : ''}
@@ -1182,7 +1182,14 @@ return;
   html += '</div>';
 }
   html += '<div class="answer-text">';
-  paragraphs.forEach(p => { html += '<p>' + escapeHtml(p).replace(/\n/g, '<br>') + '</p>'; });
+  paragraphs.forEach(p => {
+    let safe = escapeHtml(p);
+    // Превращаем **Текст** в золотой заголовок
+    safe = safe.replace(/\*\*(.+?)\*\*/g, '<span style="display:block;color:#B99A5B;font-family:Georgia,serif;font-size:18px;font-weight:600;margin:14px 0 8px;letter-spacing:0.3px;">$1</span>');
+    // Убираем оставшиеся одиночные звёздочки
+    safe = safe.replace(/\*/g, '');
+    html += '<p>' + safe.replace(/\n/g, '<br>') + '</p>';
+  });
   html += '</div>';
   aiAns.innerHTML = html;
 
@@ -1209,7 +1216,15 @@ document.getElementById('reading-result-content').innerHTML = html + `
   aiMsg.style.display = 'block';
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
+function formatAnswer(text) {
+  let safe = escapeHtml(text || '');
+  // **Заголовок** → золотой заголовок
+  safe = safe.replace(/\*\*(.+?)\*\*/g, '<span style="display:block;color:#B99A5B;font-family:Georgia,serif;font-size:18px;font-weight:600;margin:14px 0 8px;letter-spacing:0.3px;">$1</span>');
+  // одиночные звёздочки убираем
+  safe = safe.replace(/\*/g, '');
+  // переносы строк
+  return safe.replace(/\n/g, '<br>');
+}
 function saveToCabinet(reading) {
   try {
     const list = JSON.parse(localStorage.getItem('tarot_cabinet') || '[]');
@@ -1231,7 +1246,7 @@ function renderCabinetReadings() {
     <div class="cabinet-item">
       <div class="item-date">${escapeHtml(r.date || '')}${r.type ? ' · ' + escapeHtml(r.type) : ''}</div>
       <div class="item-q">${escapeHtml(r.question || 'Без вопроса')}</div>
-      <div class="item-a">${escapeHtml((r.answer || '').slice(0, 400))}${(r.answer || '').length > 400 ? '…' : ''}</div>
+      <div class="item-a">${formatAnswer((r.answer || '').slice(0, 400))}${(r.answer || '').length > 400 ? '…' : ''}</div>
       <div class="item-actions">
         <button onclick="openCabinetReading(${idx})">Открыть полностью</button>
         <button onclick="deleteCabinetReading(${idx})">Удалить</button>
@@ -1273,8 +1288,7 @@ function openCabinetReading(idx) {
   });
   html += '</div>';
 }
-  html += '<div class="answer-text">' + escapeHtml(r.answer || '').replace(/\n/g, '<br>') + '</div>';
-
+  html += '<div class="answer-text">' + formatAnswer(r.answer || '') + '</div>';
 document.getElementById('reading-view-content').innerHTML = html + `
   <div style="margin-top:20px;text-align:center;">
     <button class="btn-primary" style="justify-content:center;" onclick='downloadPDF(${JSON.stringify(r.answer || '')}, ${JSON.stringify(r.cards || [])}, ${JSON.stringify(r.question || '')})'>
@@ -1586,20 +1600,29 @@ document.addEventListener('DOMContentLoaded', () => {
 ============================================================ */
 async function downloadPDF(text, cards, question) {
   try {
-    // Создаём временный HTML-блок
     const container = document.createElement('div');
     container.style.cssText = 'position:fixed;left:-9999px;top:0;width:700px;padding:30px;background:#FAF7F2;color:#2A2118;font-family:Georgia,serif;';
     let html = '<div style="text-align:center;margin-bottom:20px;"><div style="font-size:24px;color:#8F6F3E;">✧ Истина в Таро</div><div style="font-size:14px;color:#6E6254;margin-top:4px;">Авторская методика Виктории Нос</div></div>';
+
     if (question) {
       html += `<div style="margin-bottom:16px;"><div style="font-size:12px;color:#8F6F3E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Ваш вопрос</div><div style="font-size:16px;color:#2A2118;">${escapeHtml(question)}</div></div>`;
     }
+
     if (cards && cards.length) {
       html += '<div style="margin-bottom:16px;"><div style="font-size:12px;color:#8F6F3E;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Выпавшие карты</div>';
-      cards.forEach(c => { html += `<div style="font-size:14px;color:#2A2118;">${escapeHtml(c.position)}: <b>${escapeHtml(c.name)}</b></div>`; });
+      cards.forEach(c => {
+        html += `<div style="font-size:14px;color:#2A2118;">${escapeHtml(c.position)}: <b>${escapeHtml(c.name)}</b></div>`;
+      });
       html += '</div>';
     }
-    html += `<div style="font-size:16px;line-height:1.7;color:#2A2118;white-space:pre-wrap;">${escapeHtml(text)}</div>`;
+
+    let pdfText = escapeHtml(text);
+    pdfText = pdfText.replace(/\*\*(.+?)\*\*/g, '<span style="color:#8F6F3E;font-family:Georgia,serif;font-size:17px;font-weight:600;display:block;margin:12px 0 6px;">$1</span>');
+    pdfText = pdfText.replace(/\*/g, '');
+    html += `<div style="font-size:16px;line-height:1.7;color:#2A2118;white-space:pre-wrap;">${pdfText}</div>`;
+
     html += '<div style="text-align:center;margin-top:24px;font-size:11px;color:#6E6254;">✧ Истина в Таро · istina-v-taro.ru</div>';
+
     container.innerHTML = html;
     document.body.appendChild(container);
 
@@ -1616,15 +1639,15 @@ async function downloadPDF(text, cards, question) {
     if (imgHeight <= pageHeight - 20) {
       doc.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, imgWidth, imgHeight);
     } else {
-      // Если не влезает — режем на страницы
       const totalPages = Math.ceil(imgHeight / (pageHeight - 20));
       for (let i = 0; i < totalPages; i++) {
         if (i > 0) doc.addPage();
         const y = 10 - i * (pageHeight - 20);
         doc.addImage(canvas.toDataURL('image/png'), 'PNG', 10, y, imgWidth, imgHeight);
       }
-       }
-        doc.save('rasklad-taro.pdf');
+    }
+
+    doc.save('rasklad-taro.pdf');
   } catch (e) {
     console.error('PDF error:', e);
     alert('Не удалось сохранить PDF: ' + e.message);
