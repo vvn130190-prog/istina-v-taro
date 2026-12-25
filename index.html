@@ -1378,10 +1378,36 @@ function switchCabinetTab(tab, btn) {
    /* ============================================================
    ПРОВЕРКА СТАТУСА ПОДПИСКИ
 ============================================================ */
+function updatePricesForSubscriber() {
+  const active = isSubscriptionActive();
+
+  document.querySelectorAll('.spread-card').forEach(card => {
+    const priceEl = card.querySelector('.price');
+    if (!priceEl) return;
+
+    if (!priceEl.dataset.base) {
+      const num = parseInt(priceEl.textContent.replace(/\D/g, ''), 10);
+      if (!num) return;
+      priceEl.dataset.base = num;
+    }
+
+    const base = parseInt(priceEl.dataset.base, 10);
+    if (!base) return;
+
+    if (active) {
+      const final = Math.round(base * 0.5);
+      priceEl.innerHTML = `${final} ₽ <old>${base} ₽</old> <span style="font-size:11px;color:var(--gold-dark);font-weight:600;">−50%</span>`;
+    } else {
+      priceEl.innerHTML = `${base} ₽`;
+    }
+  });
+}
+
 function checkSubscriptionStatus() {
   try {
     const saved = JSON.parse(localStorage.getItem('tarot_subscription') || 'null');
     const el = document.getElementById('cabinet-subscription-status');
+    updatePricesForSubscriber();
     if (!el) return;
 
     if (saved && saved.active && new Date(saved.expiresAt) > new Date()) {
