@@ -1329,6 +1329,21 @@ function calculateCabinetArcana() {
   `;
 }
 
+   function openArcanaDetailPayment() {
+  const dob = document.getElementById('cabinet-dob-input').value;
+  if (!dob) { alert('Сначала введите дату рождения.'); return; }
+  openPaymentModal(
+    'Подробный разбор твоего Аркана · 99 ₽',
+    'Дата рождения: ' + dob,
+    99,
+    'arcana_detail',
+    { birthDate: dob }
+  );
+}
+
+function openSubscriptionPayment() {
+  openPaymentModal('Клуб «Истина в Таро» · 390 ₽', 'Подписка на 30 дней', 390, 'club_month', {});
+}
 function openSubscriptionPayment() {
   openPaymentModal('Клуб «Истина в Таро» · 390 ₽', 'Подписка на 30 дней', 390, 'club_month', {});
 }
