@@ -983,7 +983,15 @@ function openBirthDateForm(type) {
 function selectTopic(question, price, type) {
   if (type === 'compatibility') { openCompatibilityForm(); return; }
   if (type === 'life_code' || type === 'life_navigator') { openBirthDateForm(type); return; }
-  openPaymentModal('Оплата расклада', question, price, type || 'single', { question });
+
+  const finalPrice = getPriceWithDiscount(price);
+  openPaymentModal(
+    'Оплата расклада',
+    question,
+    finalPrice,
+    type || 'single',
+    { question, basePrice: price, discountApplied: finalPrice !== price }
+  );
 }
 
 let currentPayment = null;
