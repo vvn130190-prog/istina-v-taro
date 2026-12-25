@@ -212,9 +212,9 @@ function createBirthDateCards(order) {
   let arcanaNumbers;
   let positions;
 
-  if (order.spreadType === 'life_code') {
+  if (order.spreadType === 'life_code' || order.spreadType === 'arcana_detail') {
     arcanaNumbers = [calculateLifeCode(order.birthDate)];
-    positions = ['Твой главный Аркан — жизненный код'];
+    positions = [order.spreadType === 'arcana_detail' ? 'Твой персональный Аркан' : 'Твой главный Аркан — жизненный код'];
   } else {
     arcanaNumbers = calculateLifeNavigator(order.birthDate);
     positions = [
@@ -326,6 +326,24 @@ ${JSON.stringify(cards, null, 2)}
 Пиши тепло, бережно, содержательно и конкретно, обращаясь к клиенту на «ты».
 `;
   }
+    if (order.spreadType === 'arcana_detail') {
+    return `Ты проводишь подробный авторский разбор персонального Аркана по дате рождения.
+
+Дата рождения: ${order.birthDate}
+Персональный Аркан: ${cards[0].name}
+
+Раскрой:
+1. Главные качества и особенности личности, связанные с этим Арканом.
+2. Сильные стороны, таланты и природные способности.
+3. Возможные слабости и теневые проявления.
+4. Главные жизненные уроки.
+5. Как этот Аркан проявляется в любви, работе и отношениях.
+6. Практические советы, как раскрыть потенциал этого Аркана.
+
+Не используй общие фразы. Дай глубокий, индивидуальный и связный разбор.
+В конце сформулируй главный вывод.`;
+  }
+
   if (order.spreadType === 'life_code') {
     return `Ты проводишь авторский разбор жизненного кода человека.
 
@@ -912,10 +930,10 @@ if (order.spreadType === 'club_month') {
     }
 
     // ПРОВЕРКА ДАТЫ РОЖДЕНИЯ
-    const isBirthDateProduct =
+      const isBirthDateProduct =
       order.spreadType === 'life_code' ||
-      order.spreadType === 'life_navigator';
-
+      order.spreadType === 'life_navigator' ||
+      order.spreadType === 'arcana_detail';
     if (isBirthDateProduct) {
       const parsedBirthDate = new Date(
         `${order.birthDate}T00:00:00.000Z`
