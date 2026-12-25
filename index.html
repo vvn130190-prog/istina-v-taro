@@ -410,28 +410,164 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
 .tarot-menu-year .tarot-menu-button { background: transparent; color: var(--gold-dark); }
 
 /* Cabinet */
-.cabinet-box { max-width: 900px; margin: 0 auto; background: rgba(255,255,255,0.85); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow); backdrop-filter: blur(12px); }
-.cabinet-tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap; }
-.cabinet-tab { padding: 10px 20px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: rgba(255,255,255,0.6); color: var(--text-muted); font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.2s ease; }
-.cabinet-tab.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+.cabinet-box {
+  max-width: 900px;
+  margin: 0 auto;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.cabinet-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.cabinet-tab {
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.6);
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.cabinet-tab.active {
+  background: var(--gold);
+  color: #fff;
+  border-color: var(--gold);
+}
+
 .cabinet-panel { display: none; }
 .cabinet-panel.active { display: block; }
-.cabinet-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
-.cabinet-item { background: rgba(250,247,242,0.8); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
-.cabinet-item .item-date { color: var(--gold-dark); font-size: 12px; margin-bottom: 6px; }
-.cabinet-item .item-q { font-weight: 600; font-size: 14px; margin-bottom: 8px; color: var(--text-main); }
-.cabinet-item .item-a { font-size: 13px; color: var(--text-muted); line-height: 1.6; white-space: pre-wrap; }
-.cabinet-item .item-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-.cabinet-item .item-actions button { background: transparent; border: 1px solid var(--border); color: var(--gold-dark); padding: 6px 12px; border-radius: var(--radius-pill); font-size: 12px; cursor: pointer; font-family: inherit; }
-.cabinet-item .item-actions button:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
-.arcana-display { text-align: center; padding: 30px 20px; background: linear-gradient(145deg, rgba(255,253,248,0.9), rgba(247,243,235,0.9)); border: 1px solid var(--gold); border-radius: 16px; margin-bottom: 20px; }
-.arcana-display .arcana-num { font-family: Georgia, serif; font-size: 48px; color: var(--gold-dark); line-height: 1; }
-.arcana-display .arcana-name { font-family: Georgia, serif; font-size: 22px; color: var(--text-main); margin-top: 10px; }
-.arcana-display .arcana-desc { font-size: 14px; color: var(--text-muted); margin-top: 10px; line-height: 1.6; }
-.cabinet-dob-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
-.cabinet-dob-row input { padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: rgba(255,255,255,0.8); font-family: inherit; font-size: 14px; }
-.cabinet-dob-row button { padding: 10px 20px; border-radius: var(--radius-pill); border: none; background: var(--gold); color: #fff; cursor: pointer; font-family: inherit; }
 
+.cabinet-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.cabinet-item {
+  background: rgba(250,247,242,0.8);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.cabinet-item .item-date {
+  color: var(--gold-dark);
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.cabinet-item .item-q {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+  line-height: 1.35;
+  color: var(--text-main);
+}
+
+.cabinet-item .item-a {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.cabinet-item .item-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.cabinet-item .item-actions button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gold-dark);
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cabinet-item .item-actions button:hover {
+  background: var(--gold);
+  color: #fff;
+  border-color: var(--gold);
+}
+
+.arcana-display {
+  text-align: center;
+  padding: 30px 20px;
+  background: linear-gradient(145deg, rgba(255,253,248,0.9), rgba(247,243,235,0.9));
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.arcana-display .arcana-num {
+  font-family: Georgia, serif;
+  font-size: 48px;
+  color: var(--gold-dark);
+  line-height: 1;
+}
+
+.arcana-display .arcana-name {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  color: var(--text-main);
+  margin-top: 10px;
+}
+
+.arcana-display .arcana-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.cabinet-dob-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.cabinet-dob-row input {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.8);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.cabinet-dob-row button {
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--gold);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+}
 @media (max-width: 920px) {
   .hero-grid, .demo-box, .spreads-grid, .reviews-grid, .sub-benefits { grid-template-columns: 1fr; }
   .hero h1 { font-size: 36px; }
@@ -1222,14 +1358,11 @@ document.getElementById('reading-result-content').innerHTML = html + `
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function formatAnswer(text) {
   let safe = escapeHtml(text || '');
-  // **Заголовок** → золотой заголовок
-  safe = safe.replace(/\*\*(.+?)\*\*/g, '<span style="display:block;color:#B99A5B;font-family:Georgia,serif;font-size:18px;font-weight:600;margin:14px 0 8px;letter-spacing:0.3px;">$1</span>');
-  // одиночные звёздочки убираем
+  safe = safe.replace(/\*\*(.+?)\*\*/g, '<span style="display:block;color:#B99A5B;font-family:Georgia,serif;font-size:15px;font-weight:600;margin:8px 0 4px;letter-spacing:0.2px;">$1</span>');
   safe = safe.replace(/\*/g, '');
-  // переносы строк
   return safe.replace(/\n/g, '<br>');
 }
-function saveToCabinet(reading) {
+   function saveToCabinet(reading) {
   try {
     const list = JSON.parse(localStorage.getItem('tarot_cabinet') || '[]');
     list.unshift(reading);
@@ -1250,7 +1383,7 @@ function renderCabinetReadings() {
     <div class="cabinet-item">
       <div class="item-date">${escapeHtml(r.date || '')}${r.type ? ' · ' + escapeHtml(r.type) : ''}</div>
       <div class="item-q">${escapeHtml(r.question || 'Без вопроса')}</div>
-      <div class="item-a">${formatAnswer((r.answer || '').slice(0, 400))}${(r.answer || '').length > 400 ? '…' : ''}</div>
+      <div class="item-a">${formatAnswer((r.answer || '').slice(0, 160))}${(r.answer || '').length > 160 ? '…' : ''}</div>
       <div class="item-actions">
         <button onclick="openCabinetReading(${idx})">Открыть полностью</button>
         <button onclick="deleteCabinetReading(${idx})">Удалить</button>
