@@ -961,7 +961,20 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
     <button onclick="document.getElementById('friday-banner').style.display='none'" style="border:none;background:none;font-size:22px;color:var(--text-muted);cursor:pointer;line-height:1;">×</button>
   </div>
 </div>
-   
+
+
+   <!-- Баннер "Установить приложение" -->
+<div id="install-banner" style="display:none;position:fixed;bottom:80px;left:16px;right:16px;z-index:160;background:linear-gradient(135deg,#FFFEF8 0%,#F7F1E6 100%);border:2px solid var(--gold);border-radius:16px;padding:18px 20px;box-shadow:0 10px 40px rgba(42,33,24,0.18);max-width:420px;margin:0 auto;backdrop-filter:blur(10px);">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+    <div>
+      <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:6px;">✧ Сохрани сайт</div>
+      <div style="font-family:Georgia,serif;font-size:18px;color:var(--text-main);margin-bottom:6px;">Установи приложение на телефон</div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">Получай карту дня и напоминания о раскладах. Быстрый доступ с экрана телефона.</div>
+      <button class="btn-primary" style="padding:10px 20px;font-size:13px;" onclick="installApp()">Установить ✧</button>
+    </div>
+    <button onclick="document.getElementById('install-banner').style.display='none'" style="border:none;background:none;font-size:22px;color:var(--text-muted);cursor:pointer;line-height:1;">×</button>
+  </div>
+</div>
 <script>
 let currentMode = 'day';
 const oracleData = {
@@ -2041,6 +2054,38 @@ function getCardImage(name) {
     }
   }
   return null;
+}
+
+/* УСТАНОВКА ПРИЛОЖЕНИЯ (PWA) */
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (!localStorage.getItem('install_banner_dismissed')) {
+    setTimeout(() => {
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'block';
+    }, 3000);
+  }
+});
+
+function installApp() {
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.style.display = 'none';
+  localStorage.setItem('install_banner_dismissed', '1');
+
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then((choice) => {
+      if (choice.outcome === 'accepted') {
+        console.log('Пользователь установил приложение');
+      }
+      deferredInstallPrompt = null;
+    });
+  } else {
+    alert('Чтобы установить приложение:\n\n• На iPhone: нажмите «Поделиться» → «На экран «Домой»»\n• На Android: нажмите меню (⋮) → «Установить приложение»');
+  }
 }
    
 </script>
