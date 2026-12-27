@@ -851,13 +851,19 @@ footer a { color: var(--gold-dark); text-decoration: underline; }
         <div class="cabinet-panel active" id="cabinet-panel-readings">
           <div id="cabinet-readings-list"><div class="cabinet-empty">Пока пусто. Задайте первый вопрос — и расклад появится здесь.</div></div>
         </div>
-        <div class="cabinet-panel" id="cabinet-panel-arcana">
-          <div class="cabinet-dob-row">
-            <input type="date" id="cabinet-dob-input">
-            <button onclick="calculateCabinetArcana()">Рассчитать мой Аркан</button>
-          </div>
-          <div id="cabinet-arcana-result"></div>
-        </div>
+       <div class="cabinet-panel" id="cabinet-panel-arcana">
+  <div class="cabinet-dob-row">
+    <input type="date" id="cabinet-dob-input">
+    <button onclick="calculateCabinetArcana()">Рассчитать мой Аркан</button>
+  </div>
+  <div id="cabinet-arcana-result"></div>
+
+  <!-- Кнопка уведомлений -->
+  <button id="enable-notifications-btn" class="btn-primary" onclick="enableNotifications()" style="display:none;justify-content:center;margin-top:14px;">
+    Включить уведомления ✧
+  </button>
+
+</div>
         <div class="cabinet-panel" id="cabinet-panel-subscription">
           <div id="cabinet-subscription-status" class="cabinet-empty">Подписка не активна. Оформите Клуб «Истина в Таро» на 30 дней.</div>
         </div>
@@ -2090,6 +2096,64 @@ function installApp() {
     alert('Чтобы установить приложение:\n\n• На iPhone: нажмите «Поделиться» → «На экран «Домой»»\n• На Android: нажмите меню (⋮) → «Установить приложение»');
   }
 }
+
+/* ============================================================
+   ОПОВЕЩЕНИЯ (Web Push)
+============================================================ */
+async function enableNotifications() {
+  if (!('Notification' in window)) {
+    alert('Ваш браузер не поддерживает уведомления.');
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') {
+    alert('Вы отклонили уведомления. Включите их в настройках браузера.');
+    return;
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const resp = await fetch('/api/vapid-public-key');
+    const { publicKey } = await resp.json();
+
+    const subscription = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey)
+    });
+
+    await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(subscription)
+    });
+
+    const btn = document.getElementById('enable-notifications-btn');
+    if (btn) btn.style.display = 'none';
+    alert('Уведомления включены! ✧');
+  } catch (e) {
+    console.error('Ошибка подписки:', e);
+    alert('Не удалось включить уведомления: ' + e.message);
+  }
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('enable-notifications-btn');
+  if (btn && window.matchMedia('(display-mode: standalone)').matches) {
+    btn.style.display = 'inline-flex';
+  }
+});
    
 </script>
 </body>
