@@ -2150,7 +2150,10 @@ function urlBase64ToUint8Array(base64String) {
 
 window.addEventListener('DOMContentLoaded', () => {
   const btn = document.getElementById('enable-notifications-btn');
-  if (btn && window.matchMedia('(display-mode: standalone)').matches) {
+  if (!btn) return;
+
+  // Показываем кнопку всем, у кого уведомления ещё не разрешены
+  if ('Notification' in window && Notification.permission === 'default') {
     btn.style.display = 'inline-flex';
   }
 });
