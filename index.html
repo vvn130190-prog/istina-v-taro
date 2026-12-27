@@ -2148,15 +2148,22 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+// Показываем кнопку всем, у кого уведомления ещё не разрешены
+function showNotificationsButton() {
   const btn = document.getElementById('enable-notifications-btn');
   if (!btn) return;
-
-  // Показываем кнопку всем, у кого уведомления ещё не разрешены
   if ('Notification' in window && Notification.permission === 'default') {
     btn.style.display = 'inline-flex';
   }
-});
+}
+
+// Вызываем сразу (DOM уже готов)
+showNotificationsButton();
+
+// И на случай, если DOM ещё не готов
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', showNotificationsButton);
+}
    
 </script>
 </body>
