@@ -2059,15 +2059,18 @@ function getCardImage(name) {
 /* УСТАНОВКА ПРИЛОЖЕНИЯ (PWA) */
 let deferredInstallPrompt = null;
 
+/* Показываем баннер через 3 секунды на всех устройствах */
+setTimeout(() => {
+  const banner = document.getElementById('install-banner');
+  if (banner && !localStorage.getItem('install_banner_dismissed')) {
+    banner.style.display = 'block';
+  }
+}, 3000);
+
+/* Для Android — сохраняем prompt */
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  if (!localStorage.getItem('install_banner_dismissed')) {
-    setTimeout(() => {
-      const banner = document.getElementById('install-banner');
-      if (banner) banner.style.display = 'block';
-    }, 3000);
-  }
 });
 
 function installApp() {
