@@ -1973,10 +1973,7 @@ function openWallpaperPayment() {
     ? 'Персональная арт-заставка: Гармония в любви'
     : 'Персональная арт-заставка: Магнит финансов';
 
-  // Берём дату рождения из поля Оракула
   const dob = document.getElementById('dob') ? document.getElementById('dob').value : '';
-
-  // Считаем личный Аркан по дате рождения
   let cardName = '';
   if (dob) {
     const digits = dob.replace(/\D/g, '').split('').map(Number);
@@ -1985,16 +1982,14 @@ function openWallpaperPayment() {
     cardName = DECK_NAMES[sum - 1] || DECK_NAMES[0];
   }
 
+  const finalPrice = getPriceWithDiscount(299);
+
   openPaymentModal(
-    title + ' · 299 ₽',
+    title + ' · ' + finalPrice + ' ₽' + (finalPrice < 299 ? ' (вместо 299 ₽)' : ''),
     'Персональная карта удачи по вашей дате рождения. После оплаты — скачайте заставку.',
-    299,
+    finalPrice,
     spreadType,
-    {
-      question: 'Арт-заставка: ' + cardName,
-      birthDate: dob,
-      cardName: cardName
-    }
+    { question: 'Арт-заставка: ' + cardName, birthDate: dob, cardName: cardName }
   );
 }
    /* ============================================================
